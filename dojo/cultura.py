@@ -82,6 +82,7 @@ class Cultura:
             if t['arena'] == 'script':  # bash + arquivo pra editar: a referência é o diff, e a home real
                 t.setdefault('referencia', 'diff')  # serve pra abrir o editor e achar o toolchain (rustup, cargo)
                 t.setdefault('casa', True)
+                t.setdefault('solucao_estrita', True)  # editar arquivo não tem passo que falhe de propósito
             self.trilhas.append(t)
         self.ids = tuple(t['id'] for t in self.trilhas)
         self.licoes = ('tutor',) + tuple(f'{t}-licao' for t in self.ids)

@@ -167,6 +167,36 @@ assert roda('echo x | { falha "msg"; }\ntrue\n').returncode != 0
 assert roda('( falha "msg" )\ntrue\n').returncode != 0
 assert roda('echo ok\n').returncode == 0
 PY
+# trilha script: a solução roda com set -e, e passo que falha no meio reprova (com onde parou)
+mkdir "$T/sc" && cp exemplo.py "$T/sc/" && cd "$T/sc" || exit 1
+cat > configs.json <<'J'
+{
+  "cultura": {"nome": "sc", "icone": "🥋", "titulo": "script", "dojo_api": 1,
+              "trilhas": [{"id": "sc", "arena": "script", "rating_inicial": 400, "sobre": "a trilha script"}]},
+  "trilha_sc": [{"nome": "um", "sobre": "um"}],
+  "desbloqueio_sc": {"limpos": 1, "janela": 3}
+}
+J
+cat > sc.md <<'M'
+## s1-p1 · 400 · Dois arquivos
+
+MISSÃO: crie `a.txt` e `b.txt`.
+
+> etapa: 1
+> dica: um echo pra cada
+> solucao: echo a > a.txt
+> solucao: false
+> solucao: echo b > b.txt
+
+```check
+existe a.txt
+existe b.txt
+```
+M
+: > fichas_sc.md
+$X validar > validar.out 2>&1
+grep -q '1 falha' validar.out && grep -q 'a solução parou em: false' validar.out && ok "script: passo que falha na solução reprova e mostra onde parou" || { nok "solucao_estrita"; cat validar.out; }
+cd "$T/cultura" || exit 1
 ls -d /tmp/exemplo.* >/dev/null 2>&1 && nok "sobrou arena em /tmp" || ok "arenas limpas"
 
 cd / && rm -rf "$T"

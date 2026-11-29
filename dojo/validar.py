@@ -69,6 +69,12 @@ def validar_py(it: dict, ctl: str, env: dict) -> int:
     return 0 if ok else 1
 
 
+# set -e na solução (`solucao_estrita` da trilha; o padrão da arena script): um passo que falha
+# (um sed que não casa) reprova na hora, em vez de passar calado e deixar o check decidir com a
+# arena pela metade. No bash não dá: lá `diff` e `rmdir pasta_cheia` falham de propósito.
+estrita = "set -eE; trap 'echo \"a solução parou em: $BASH_COMMAND (saída $?)\"' ERR\n"
+
+
 def validar(itens: list[dict], cfg: dict | None = None, fichas: list[dict] | None = None, t: str = '') -> int:
     """Pra cada item: arena crua tem que FALHAR no check; com a solução, PASSAR;
     e nenhuma dica pode entregar a solução ou a resposta. Na trilha nativa, a
@@ -108,7 +114,9 @@ def validar(itens: list[dict], cfg: dict | None = None, fichas: list[dict] | Non
         sol = k.px(
                'responder() { printf "%s" "$*" > "$DOJO_CTL/resposta"; }\n'
                'printf "%s" "$$" > "$DOJO_CTL/pid"\n'
-               f'cd "$DOJO_ARENA/$DOJO_INICIO"\n{it["solucao"]}\n'
+               f'cd "$DOJO_ARENA/$DOJO_INICIO"\n'
+               + (estrita if td.get('solucao_estrita') else '') + f'{it["solucao"]}\n'
+               'set +eE; trap - ERR\n'
                'printf "%s" "$PWD" > "$DOJO_CTL/cwd"\n'
                # como o `pronto`: o check é filho do shell ainda vivo (o SHELL_PID tem que existir)
                f'(cd "$DOJO_ARENA" && "{BASH}" "$DOJO_CTL/check.sh")\n')

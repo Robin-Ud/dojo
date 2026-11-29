@@ -76,6 +76,7 @@ Chaves de uma trilha (só `id` é obrigatória):
 | `env` | — | variáveis pro shell da arena (o prefixo `DOJO_` vira o da cultura) |
 | `casa` | não | `$DOJO_CASA` = a home real (pra abrir leitor de PDF, VS Code) |
 | `referencia` | — | `diff`: a solução de referência é o que muda nos arquivos |
+| `solucao_estrita` | não (sim na `script`) | o `validar` roda a `> solucao:` com `set -e`: passo que falha reprova |
 | `rodape` | — | comandos extras no rodapé da missão (` · compilar · ver`) |
 | `some_vazia` | não | a trilha some do menu quando a máquina não tem o que ela pede |
 | `vazia_curta` | — | o que o menu de trilhas diz quando ela está vazia |
