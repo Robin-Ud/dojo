@@ -6,19 +6,25 @@ Os helpers do motor (setup, check, RC) usam DOJO_*; a cultura troca o prefixo
 import difflib
 import json
 import os
+import re
 import shutil
+import site
 import subprocess
+import sys
 import tempfile
 import time
 
 from .cultura import atual
+from .dados import carregar_cfg
 from .rating import categoria
 from .texto import C, render, render_ficha, resumo_fichas
 from .trava import landlock_abi, trava_da
 
 BASH = shutil.which('bash') or '/bin/bash'  # absoluto: o PATH da trilha não tem bash
 SHELL_HIST_MAX = 2000
-META_CMDS = {'pronto', 'dica', 'meta', 'reset', 'desisto', 'responder', 'ficha', 'exit', 'compilar', 'ver', 'code'}
+META_CMDS = {'pronto', 'dica', 'meta', 'reset', 'desisto', 'responder', 'ficha', 'exit', 'compilar', 'ver', 'code',
+             'livro', 'quit'}
+DOJO_RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # a pasta que tem o pacote dojo/
 
 # Helpers disponíveis no ```setup``` (roda com cwd = arena, set -e)
 SETUP_PRELUDE = r'''set -e
@@ -162,6 +168,35 @@ def rc_texto() -> str:
     k = atual()
     return k.px(RC).replace('♞', k.icone) + k.extra('rc.sh') + k.px(RC_FIM)
 
+def livro_alvo(it: dict) -> dict:
+    """Pra onde o `livro()` leva: `> livro: pda 4.1 · p. 85` → o PDF do jogador na página
+    (pessoal/configs.json: livros.pda.arquivo e desloca); senão a url do livro no configs
+    da cultura (`book ch04-02-references#ancora · 4.2 …` → url + ch04-02-references.html#ancora)."""
+    if not it.get('livro'):
+        return {}
+    k = atual()
+    partes = it['livro'].split()
+    chave = partes[0]
+    pub = k.livros.get(chave, {})
+    meu = (carregar_cfg().get('livros') or {}).get(chave, {})
+    alvo = {'rotulo': f"{pub.get('titulo', chave)} — {' '.join(partes[1:])}"}
+    m = re.search(r'\bp\.\s*(\d+)', it['livro'])
+    arq = os.path.expanduser(meu.get('arquivo', ''))
+    if arq and os.path.exists(arq):
+        alvo['arquivo'] = arq
+        alvo['pagina'] = int(m.group(1)) + int(meu.get('desloca', 0)) if m else 1
+    if pub.get('url'):
+        sec = partes[1] if len(partes) > 1 and not m and re.fullmatch(r'[\w./-]+(#[\w-]+)?', partes[1]) else ''
+        pg, _, ancora = sec.partition('#')
+        alvo['url'] = pub['url'] + (pg + ('' if '.' in pg else '.html') + (f'#{ancora}' if ancora else '') if pg else '')
+    return alvo if 'arquivo' in alvo or 'url' in alvo else {}
+
+
+def py_inicio(ctl: str) -> str:
+    from .py_arena import inicio
+    return inicio(ctl)
+
+
 def _ponteiro() -> str:
     """Onde o tutor acha o item aberto agora, seja qual for a cultura."""
     base = os.environ.get('DOJO_ESTADO') or os.path.join(
@@ -169,22 +204,49 @@ def _ponteiro() -> str:
     return os.path.join(base, 'atual.json')
 
 
-def montar_arena(it: dict, path: dict | None = None, fichas: list[dict] = ()) -> tuple[str, str, str]:
+def tipo_arena(it: dict, t: str | None = None) -> str:
+    """`> arena:` do item, senão a da trilha, senão bash."""
+    k = atual()
+    return it.get('arena') or (k.trilha(t)['arena'] if t in k.ids else 'bash')
+
+
+def py_arena(ctl: str, cmd: str, env: dict | None = None) -> subprocess.CompletedProcess:
+    """Roda o lado Python da arena ipython (setup ou validar) num python3 à parte.
+    -P: a pasta da arena não entra no sys.path (um `pandas.py` lá não vira o pandas)."""
+    env = dict(env or os.environ)
+    env['PYTHONPATH'] = os.pathsep.join(filter(None, [DOJO_RAIZ, env.get('PYTHONPATH')]))
+    return subprocess.run([sys.executable, '-P', '-m', 'dojo.py_arena', cmd, ctl],
+                          cwd=os.path.join(os.path.dirname(ctl), 'arena'), env=env,
+                          capture_output=True, text=True)
+
+
+def montar_arena(it: dict, path: dict | None = None, fichas: list[dict] = (),
+                 tipo: str = 'bash') -> tuple[str, str, str]:
     """Cria raiz/{arena,ctl}, roda o setup e guarda a cópia intocada em ctl/orig,
-    com as `fichas` em ctl/fichas. Na trilha (`path`), monta também raiz/bin."""
+    com as `fichas` em ctl/fichas. Na trilha (`path`), monta também raiz/bin.
+    `tipo` ipython: setup e check são Python (ctl/setup.py, ctl/check.py)."""
     k = atual()
     raiz = tempfile.mkdtemp(prefix=f'{k.nome}.')
     arena, ctl = os.path.join(raiz, 'arena'), os.path.join(raiz, 'ctl')
     os.makedirs(arena)
     os.makedirs(ctl)
-    r = subprocess.run([BASH, '-c', setup_prelude() + it['setup']], cwd=arena,
-                       capture_output=True, text=True)
+    if tipo == 'ipython':
+        with open(os.path.join(ctl, 'setup.py'), 'w', encoding='utf-8') as f:
+            f.write(it['setup'])
+        r = py_arena(ctl, 'setup')
+    else:
+        r = subprocess.run([BASH, '-c', setup_prelude() + it['setup']], cwd=arena,
+                           capture_output=True, text=True)
     if r.returncode != 0:
         shutil.rmtree(raiz)
         raise RuntimeError(f"setup de {it['id']} falhou:\n{r.stderr}")
     shutil.copytree(arena, os.path.join(ctl, 'orig'), symlinks=True)
-    with open(os.path.join(ctl, 'check.sh'), 'w') as f:
-        f.write(check_prelude() + it['check'])
+    if tipo == 'ipython':
+        with open(os.path.join(ctl, 'check.py'), 'w', encoding='utf-8') as f:
+            f.write(it['check'])
+    else:
+        with open(os.path.join(ctl, 'check.sh'), 'w') as f:
+            f.write(check_prelude() + it['check'])
     with open(os.path.join(ctl, 'solucao.txt'), 'w') as f:
         f.write(it['solucao'])
     for i, d in enumerate(it['dicas'], 1):
@@ -258,7 +320,9 @@ def env_arena(arena: str, ctl: str, inicio: str, bin: bool = False, trava: bool 
                 'XDG_CONFIG_HOME': env.get('XDG_CONFIG_HOME', f'{real}/.config'),
                 'XDG_DATA_HOME': env.get('XDG_DATA_HOME', f'{real}/.local/share'),
                 'XDG_STATE_HOME': env.get('XDG_STATE_HOME', f'{real}/.local/state'),
-                'XDG_CACHE_HOME': env.get('XDG_CACHE_HOME', f'{real}/.cache')})
+                'XDG_CACHE_HOME': env.get('XDG_CACHE_HOME', f'{real}/.cache'),
+                # o pip --user (pandas, ipython, pytest) mora na home real: sem isso o python some com eles
+                'PYTHONUSERBASE': env.get('PYTHONUSERBASE', site.getuserbase())})
     if bin:  # o bin mora ao lado da arena, fora do alcance do `ls`
         env.update({'PATH': os.path.join(raiz, 'bin'), 'EDITOR': 'vi', 'VISUAL': 'vi'})
     if trava:  # a home real fica só leitura: o que programa grava (temp, estado, cache) vai pra raiz
@@ -294,18 +358,26 @@ def guardar_shell_hist(novos: str, arquivo: str) -> None:
 def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None) -> dict:
     """Abre o bash na arena e devolve o que aconteceu lá dentro."""
     k = atual()
-    raiz, arena, ctl = montar_arena(it, path, fichas)
     cat = categoria(modo)
+    arena_tipo = tipo_arena(it, cat)
+    py = arena_tipo == 'ipython'
+    raiz, arena, ctl = montar_arena(it, path, fichas, arena_tipo)
     td = k.trilha(cat) if cat in k.ids else {}
     trava = bool(td.get('trava'))
     tipo = it['tipo'] or ('pergunta' if it['pergunta'] else 'tarefa')
-    rodape = ('responda com: `responder SUA_RESPOSTA`' if it['pergunta']
-              else 'quando terminar: `pronto`')
+    f_ = (lambda c: f'{c}()') if py else (lambda c: c)  # no IPython, os comandos são funções
+    rodape = (('responda com: `responder(SUA_RESPOSTA)`' if py else 'responda com: `responder SUA_RESPOSTA`')
+              if it['pergunta'] else f"quando terminar: `{f_('pronto')}`")
     cab = it['id'] if modo in k.licoes else f"{it['id']} · {it['rating']}"
-    extra = td.get('rodape', '') + (' · ficha' if fichas else '')
+    alvo = livro_alvo(it)
+    extra = (td.get('rodape', '') + (f" · {f_('ficha')}" if fichas else '')
+             + (f" · {f_('livro')}" if alvo and py else ''))
     meta = (f"\n{C['b']}{k.icone} {cab} — {it['titulo']}{C['0']}  {C['d']}({tipo}){C['0']}\n\n"
             f"{resumo_fichas(it, fichas)}{render(it['meta'])}\n\n{C['d']}{render(rodape)}"
-            f"{C['d']} · dica · meta · reset · desisto{extra}{C['0']}\n")
+            f"{C['d']} · {' · '.join(map(f_, ('dica', 'meta', 'reset', 'desisto')))}{extra}{C['0']}\n")
+    if alvo:
+        with open(os.path.join(ctl, 'livro.json'), 'w', encoding='utf-8') as f:
+            json.dump(alvo, f, ensure_ascii=False)
     with open(os.path.join(ctl, 'meta.txt'), 'w') as f:
         f.write(meta)
     ref = solucao_diff(it, ctl) if td.get('referencia') == 'diff' else ''
@@ -315,7 +387,7 @@ def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None
     rc = os.path.join(ctl, 'rc')
     with open(rc, 'w') as f:
         f.write(rc_texto())
-    aberto = {'id': it['id'], 'modo': modo, 'arena': arena, 'ctl': ctl}
+    aberto = {'id': it['id'], 'modo': modo, 'arena': arena, 'ctl': ctl, 'tipo': arena_tipo}
     with open(k.atual_json, 'w') as f:
         json.dump(aberto, f)
     ponteiro = _ponteiro()
@@ -323,9 +395,20 @@ def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None
     with open(ponteiro, 'w') as f:
         json.dump(dict(aberto, cultura=k.nome, dir=k.dir, pessoal=k.pessoal), f)
     t0 = time.time()
+    env = env_arena(arena, ctl, it['inicio'], bool(path), trava, cat)
+    if py:  # o IPython de quem joga: a config dele (vi, cores) vem da home real
+        env.setdefault('IPYTHONDIR', os.path.join(os.path.expanduser('~'), '.ipython'))
+        # sem prefixo: o py_arena não sabe o da cultura
+        env['DOJO_CASA'] = env[k.px('DOJO_CASA')] = os.path.expanduser('~')
+        env['DOJO_LIDAS'] = k.fichas_lidas
+        with open(os.path.join(ctl, 'inicio.py'), 'w', encoding='utf-8') as f:
+            f.write(py_inicio(ctl))
+        cmd = [shutil.which('ipython') or 'ipython', '--no-banner', '--no-confirm-exit',
+               '-i', os.path.join(ctl, 'inicio.py')]
+    else:
+        cmd = [BASH, '--rcfile', rc, '-i']
     try:
-        subprocess.run([BASH, '--rcfile', rc, '-i'], cwd=arena,
-                       env=env_arena(arena, ctl, it['inicio'], bool(path), trava, cat),
+        subprocess.run(cmd, cwd=arena, env=env,
                        preexec_fn=trava_da(raiz) if trava and landlock_abi() else None)
     finally:
         os.remove(k.atual_json)
@@ -333,7 +416,7 @@ def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None
             os.remove(ponteiro)
     seg = int(time.time() - t0)
     cmds = [c for c in ler_ctl(ctl, 'hist').splitlines()
-            if c.strip() and c.split()[0] not in META_CMDS]
+            if c.strip() and c.split()[0].split('(')[0] not in META_CMDS]
     out = {'ok': os.path.exists(os.path.join(ctl, 'ok')),
            'desistiu': os.path.exists(os.path.join(ctl, 'desistiu')),
            'tentativas': int(ler_ctl(ctl, 'tentativas', '0') or 0),

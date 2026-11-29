@@ -1,8 +1,8 @@
 # dojo 🥋
 
 O motor de estudo do [xeque](https://github.com/Robin-Ud/xeque), separado pra servir a
-qualquer assunto. Cada desafio monta uma **arena descartável** em `/tmp`, abre um shell de
-verdade lá dentro e **confere o resultado** sozinho. Por cima disso vêm as dicas em escada,
+qualquer assunto. Cada desafio monta uma **arena descartável** em `/tmp`, abre lá dentro um
+shell ou um IPython de verdade e **confere o resultado** sozinho. Por cima disso vêm as dicas em escada,
 o Elo, as fichas (a história e o "quando não usar" de cada coisa) e as trilhas, com etapas
 que se desbloqueiam.
 
@@ -15,7 +15,7 @@ O conteúdo mora nas **culturas**, cada uma no seu repo:
 | dojo-rust 🦀 | o Rust Book | `dojo rust` |
 | dojo-c 🔧 | C23 | `dojo c` |
 
-Puro Python, só a biblioteca padrão. Linux.
+Puro Python, só a biblioteca padrão (a arena IPython pede o `ipython`). Linux.
 
 ## Usar
 

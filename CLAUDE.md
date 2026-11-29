@@ -7,7 +7,7 @@ Motor de estudo extraído do xeque: arena descartável + check + dicas em escada
 
 ## Rodar
 ```bash
-./teste.sh                      # cultura mínima em /tmp: o motor sozinho
+./teste.sh                      # cultura mínima em /tmp (trilha bash + ipython): o motor sozinho
 ~/deving/estudos/xeque/xeque_test.sh   # o xeque inteiro em cima do motor (é o teste de verdade)
 ./dojo.sh                       # as culturas instaladas; `dojo` = symlink ~/.local/bin/dojo → dojo.sh
 ```
@@ -22,7 +22,9 @@ dojo/
   texto.py     cores, render, fichas, pager
   rating.py    categoria, Elo, escolha, do dia, ofensiva, etapas, registrar, recalcular
   trava.py     landlock (só escreve na arena)
-  arena.py     arena bash: preludes de setup/check, RC, montar_arena, env_arena, jogar
+  arena.py     montar_arena, env_arena, jogar (bash e ipython); preludes de setup/check e RC do bash
+  py_arena.py  arena ipython por dentro: setup/check em Python, helpers (confere…), o jogo no
+               IPython e o validar; roda em processo à parte (`python3 -P -m dojo.py_arena`)
   validar.py   crua falha / solução passa / dica não entrega
   telas.py     menu, trilhas, stats, fichas, curiosidades, rever, laços de jogo, atualizar
   cli.py       carregar() o conteúdo num ctx e despachar o subcomando

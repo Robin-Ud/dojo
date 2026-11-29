@@ -6,7 +6,9 @@ import re
 import shutil
 import subprocess
 
-from .arena import BASH, env_arena, montar_arena
+import json
+
+from .arena import BASH, env_arena, montar_arena, py_arena, tipo_arena
 from .cultura import atual
 from .dados import falta_requer
 from .rating import fichas_ate
@@ -17,8 +19,10 @@ def dica_entrega(it: dict) -> str:
     """Motivo se alguma dica entrega a solução ou a resposta; '' se tá ok."""
     def norm(t): return ' '.join(t.split())
     linhas = [norm(l) for l in it['solucao'].split('\n') if l.strip()]
-    resps = [l.split(' ', 1)[1] for l in linhas if l.startswith('responder ')]
-    cmds = [l for l in linhas if not l.startswith(('cd ', 'responder '))]
+    # bash: `responder X`; ipython: `responder(X)` (sem as aspas, se a resposta for texto)
+    resps = [(m.group(1) or m.group(2)).strip().strip('\'"') for l in linhas
+             for m in [re.fullmatch(r'responder(?: (.+)|\((.+)\))', l)] if m]
+    cmds = [l for l in linhas if not l.startswith(('cd ', 'responder ', 'responder('))]
     for n, d in enumerate(it['dicas'], 1):
         for trecho in re.findall(r'`([^`]+)`', d):
             for c in cmds:
@@ -38,6 +42,26 @@ def fichas_faltando(it: dict, tem: list[dict]) -> str:
     nomes = {f['nome'] for f in tem}
     falta = [n for n in it['fichas'] if n not in nomes]
     return f"`> fichas:` aponta pra ficha que não existe nessa etapa: {' '.join(falta)}" if falta else ''
+
+def validar_py(it: dict, ctl: str, env: dict) -> int:
+    """Arena ipython: o py_arena roda crua e solução num python3 à parte e diz como foi.
+    A crua tem que reprovar com falha('...'): exceção solta no check é bug do check."""
+    r = py_arena(ctl, 'validar', env)
+    try:
+        v = json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        v = {'crua': 'erro', 'crua_msg': '', 'sol': 'erro', 'sol_msg': (r.stderr or r.stdout).strip()}
+    ok = v['crua'] == 'falhou' and v['sol'] == 'passou'
+    marca = f"{C['g']}ok{C['0']}" if ok else f"{C['r']}FALHOU{C['0']}"
+    print(f"  {marca}  {it['id']:<16} {it['titulo']}")
+    if v['crua'] == 'passou':
+        print('       arena crua já passa no check')
+    elif v['crua'] == 'erro':
+        print(f"       a crua quebra o check com exceção (devia ser falha): {v['crua_msg']}")
+    if v['sol'] != 'passou':
+        print('       ' + v['sol_msg'].replace('\n', '\n       '))
+    return 0 if ok else 1
+
 
 def validar(itens: list[dict], cfg: dict | None = None, fichas: list[dict] | None = None, t: str = '') -> int:
     """Pra cada item: arena crua tem que FALHAR no check; com a solução, PASSAR;
@@ -63,8 +87,13 @@ def validar(itens: list[dict], cfg: dict | None = None, fichas: list[dict] | Non
             erros += 1
             print(f"  {C['r']}FALHOU{C['0']}  {it['id']:<16} {it['titulo']}\n       {motivo}")
             continue
-        raiz, arena, ctl = montar_arena(it, path, tem)
+        tipo = tipo_arena(it, t or None)
+        raiz, arena, ctl = montar_arena(it, path, tem, tipo)
         env = env_arena(arena, ctl, it['inicio'], bool(path), sistema, t or None)
+        if tipo == 'ipython':
+            erros += validar_py(it, ctl, env)
+            shutil.rmtree(raiz, ignore_errors=True)
+            continue
         pre = trava_da(raiz) if trava else None
         chk = [BASH, os.path.join(ctl, 'check.sh')]
         with open(os.path.join(ctl, 'cwd'), 'w') as f:

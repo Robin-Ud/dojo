@@ -5,8 +5,8 @@ completa e serve de exemplo de tom, de tamanho de missão e de escada de dicas (
 dele tem as regras de conteúdo, que valem pra todas). O `./teste.sh` do dojo monta uma cultura
 mínima do zero.
 
-> **Estado das arenas:** a `bash` está pronta (é a do xeque). A `ipython` e a `script` estão
-> descritas aqui como contrato e ainda estão sendo construídas no motor.
+> **Estado das arenas:** `bash` (a do xeque), `ipython` (a trilha dados do dojo-python) e
+> `script` (o Rust e a trilha base do dojo-python) estão prontas. `projeto` e `notebook` vêm depois.
 
 ## Estrutura de uma cultura
 
@@ -136,9 +136,11 @@ O validar cobra `> resumo:` e a linha `cuidado`. Linhas de rótulo começam com 
 
 ## Arena `ipython` (trilha dados)
 
-Quem joga ganha um IPython de verdade na pasta da arena, com `np` e `pd` já importados, e as
-funções `pronto()`, `responder(x)`, `dica()`, `meta()`, `reset()`, `desisto()`, `ficha('nome')`,
-`livro()`.
+Quem joga ganha um IPython de verdade na pasta da arena (a config dele, `~/.ipython`, vale), com
+`np` e `pd` já importados (se instalados: cultura sem dados roda sem eles), as variáveis do
+`deixa()` e as funções `pronto()`, `responder(x)`, `dica()`, `meta()`, `reset()` (arena e
+variáveis voltam ao começo), `desisto()`, `ficha('nome')`, `livro()`. Cada célula vai pro
+`ctl/hist`: é o que o `usou`/`nao_usou` procuram e o que aparece em "seus comandos".
 
 - ```` ```setup ```` é **Python**, roda com cwd = arena, com `np`, `pd` e:
   `semente(n)` → `np.random.default_rng(n)`; `arq(caminho, texto)` escreve texto (cria pastas).
@@ -154,12 +156,19 @@ funções `pronto()`, `responder(x)`, `dica()`, `meta()`, `reset()`, `desisto()`
   - `falha('mensagem')` → reprova com a mensagem.
   Check passa se terminar sem falha. **Calcule o esperado a partir de `ORIG`** (não fixe número).
 - `> solucao:` são linhas Python executadas no namespace do jogador (o setup já rodou), podem
-  chamar `responder(...)`.
+  chamar `responder(...)`. Cada linha é uma célula: uma instrução completa por linha.
+- O check reprova com `falha(...)` (ou um helper). Exceção solta no check é bug dele: o
+  `validar` reprova a crua que quebra com exceção em vez de falhar com mensagem.
+- Por dentro: `dojo/py_arena.py`. O setup e o `validar` rodam num `python3 -P` à parte (a pasta
+  da arena não entra no `sys.path`); o jogo roda `ipython -i ctl/inicio.py`.
 
 ## Arena `script` (trilha base do Curso Intensivo; Rust)
 
 Quem joga ganha um **bash** na arena (igual ao xeque: `pronto`, `responder X`, `dica`, `meta`,
-`reset`, `desisto`, `ficha`), com arquivos pra editar no `code`/`vi`.
+`reset`, `desisto`, `ficha`), com arquivos pra editar no `code`/`vi`. A trilha `script` já vem
+com `referencia: diff` e `casa: true` (`$DOJO_CASA` = a home real: o rustup e o editor acham a
+config). O `PYTHONUSERBASE` aponta pra home real em toda arena, então o que foi instalado com
+`pip --user` (pytest, pandas) continua aparecendo com `HOME` = arena.
 - ```` ```setup ```` é **bash** (`set -e`) com os helpers do xeque: `arq ARQ <<'EOF' … EOF`
   (cria arquivo com o stdin), `bytes`, `quando`, `awkr` (sorteio portátil). A cultura pode
   acrescentar helpers no `setup.sh` dela (ex.: `crate nome` = `cargo new --vcs none -q`).

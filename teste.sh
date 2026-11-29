@@ -12,7 +12,10 @@ cd "$T/cultura" || exit 1
 cat > configs.json <<'J'
 {
   "cultura": {"nome": "exemplo", "icone": "🥋", "titulo": "cultura de teste", "dojo_api": 1,
-              "trilhas": [{"id": "base", "rating_inicial": 400, "sobre": "a única trilha"}]},
+              "trilhas": [{"id": "base", "rating_inicial": 400, "sobre": "a trilha bash"},
+                          {"id": "py", "arena": "ipython", "rating_inicial": 400, "sobre": "a trilha ipython"}]},
+  "trilha_py": [{"nome": "listas", "sobre": "sorted"}],
+  "desbloqueio_py": {"limpos": 1, "janela": 3},
   "trilha_base": [{"nome": "contar", "sobre": "wc e companhia"}, {"nome": "depois", "sobre": "ainda nada"}],
   "desbloqueio_base": {"limpos": 1, "janela": 3}
 }
@@ -53,6 +56,29 @@ sumiu lixo.tmp
 intacto bom.txt
 ```
 M
+cat > py.md <<'M'
+## p1-p1 · 400 · Do menor pro maior
+
+MISSÃO: crie `ordem`, os números de `notas` do menor pro maior, sem mexer em `notas`.
+
+> etapa: 1
+> dica: tem uma função embutida que devolve uma lista nova, ordenada
+> solucao: ordem = sorted(notas)
+
+```setup
+notas = [7, 3, 9, 1]
+arq('notas.txt', ' '.join(map(str, notas)))
+deixa(notas=notas)
+```
+
+```check
+orig = [int(x) for x in (ORIG / 'notas.txt').read_text().split()]
+confere('ordem', sorted(orig))
+if var('notas') != orig:
+    falha('`notas` mudou: a missão pede uma lista nova')
+```
+M
+: > fichas_py.md
 cat > fichas_base.md <<'F'
 ## wc · 1971
 > etapa: 1
@@ -77,6 +103,15 @@ echo "🧪 dojo — cultura mínima em $T"
 $X validar > validar.out 2>&1 && grep -q '0 falha' validar.out && ok "validar: crua falha, solução passa" || { nok "validar"; cat validar.out; }
 $X bobagem | grep -q 'uso: dojo exemplo \[base \[ID\] |' && ok "uso com o comando da cultura" || nok "uso"
 printf 'responder 3\n' | $X base b1-a > l.out 2>&1
+if type -P ipython >/dev/null; then
+  printf 'notas.sort()\nordem = notas\npronto()\ndica()\nreset()\nordem = sorted(notas)\npronto()\n\n\n' \
+    | IPYTHONDIR="$T/ipy" timeout 60 $X py p1-p1 > py.out 2>&1
+  grep -q ',py,p1-p1,400,ajuda,2,1,' pessoal/historico.csv && ok "ipython: erro, dica, reset e acerto registrados" \
+    || { nok "ipython"; tail -15 py.out; }
+  grep -q 'mudou' py.out && ok "ipython: o check reprova com a mensagem dele" || nok "ipython: mensagem do check"
+else
+  echo "  - sem ipython: o jogo ipython não foi testado (o validar foi)"
+fi
 grep -q ',base-licao,b1-a,,ok,1,0,' pessoal/historico.csv && ok "lição registrada sem rating" || { nok "lição"; tail -5 l.out; }
 printf '%s\n' "cp \"\$DOJO_ESTADO/atual.json\" $T/ponteiro" 'rm lixo.tmp' pronto | $X base b1-p1 > p.out 2>&1
 grep -q ',base,b1-p1,400,ok,1,0,.*,400,' pessoal/historico.csv && ok "puzzle limpo: Elo da trilha começa em 400" || { nok "puzzle"; tail -5 p.out; }
