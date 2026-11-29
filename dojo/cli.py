@@ -63,10 +63,12 @@ def lista(ctx: dict) -> None:
             print(f"  {p['id']:<12} {p['rating']:>4}  {p['titulo']}  {C['d']}{', '.join(p['tags'])}{C['0']}")
 
 
-def cmd_validar(ctx: dict) -> int:
+def cmd_validar(ctx: dict, so: str | None = None) -> int:
+    """Tudo, ou só a trilha `so` (`validar base`)."""
     k, cfg = atual(), ctx['cfg']
+    trilhas = [td for td in k.trilhas if not so or so in (td['id'], td['sub'])]
     e = 0
-    for td in k.trilhas:
+    for td in trilhas:
         t, itens = td['id'], ctx['trilhas'][td['id']]['todos']
         etapas, regra = trilha_cfg(cfg, t)
         for n in range(1, len(etapas) + 1):
@@ -82,7 +84,7 @@ def cmd_validar(ctx: dict) -> int:
         if not fi['resumo'] or not re.search(r'^\s+cuidado\b', fi['texto'], flags=re.M):
             e += 1
             print(f"  {C['r']}FALHOU{C['0']}  ficha {fi['nome']} sem `> resumo:` ou sem linha `cuidado`")
-    for td in k.trilhas:
+    for td in trilhas:
         if not td.get('fichas_papel'):
             continue
         for fi in ctx['trilhas'][td['id']]['fichas']:
@@ -94,12 +96,12 @@ def cmd_validar(ctx: dict) -> int:
         if not c['tente'] or not c['onde'] or ids.count(c['id']) > 1:
             e += 1
             print(f"  {C['r']}FALHOU{C['0']}  curiosidade {c['id']} sem `> tente:`, sem onde no título ou id repetido")
-    for td in k.trilhas:
+    for td in trilhas:
         t, tr = td['id'], ctx['trilhas'][td['id']]
         nota = f"  {C['y']}(sem landlock: roda destravado){C['0']}" if td.get('trava') and not landlock_abi() else ''
         print(f"{C['b']}{td['sub']}{C['0']}" + nota)
         e += validar([i for i in tr['todos'] if i['etapa']], cfg, tr['fichas'], t)
-    if k.livre:
+    if k.livre and not so:
         print(f"{C['b']}lições{C['0']}")
         e += validar(ctx['licoes'], fichas=ctx['fichas'])
         print(f"{C['b']}puzzles{C['0']}")
@@ -113,7 +115,7 @@ def uso() -> str:
     partes = ([f"{td['sub']} [ID]" for td in k.trilhas] + k.ganchos.uso_extra()
               + (['tutor [N]', 'puzzle [ID]'] if k.livre else [])
               + ['dia', 'stats', 'ficha [NOME|lista]', 'curiosidade [ID|lista]', 'rever', 'lista',
-                 'atualizar', 'recalcular', 'validar'])
+                 'atualizar', 'recalcular', 'validar [TRILHA]'])
     return f"uso: {k.comando} [{' | '.join(partes)}]"
 
 
@@ -156,7 +158,7 @@ def main(argv: list[str] | None = None) -> None:
     elif cmd == 'atualizar':
         atualizar()
     elif cmd == 'validar':
-        sys.exit(1 if cmd_validar(ctx) else 0)
+        sys.exit(1 if cmd_validar(ctx, arg) else 0)
     elif cmd in ('', 'menu'):
         menu(ctx)
     else:
