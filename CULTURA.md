@@ -185,6 +185,8 @@ config). O `PYTHONUSERBASE` aponta pra home real em toda arena, então o que foi
   acrescentar helpers no `setup.sh` dela (ex.: `crate nome` = `cargo new --vcs none -q`).
 - ```` ```check ```` é **bash** com os helpers do xeque (`resp`, `resp_num`, `existe`, `falha`,
   `usou`, `intacto`, `$ORIG`, `$ARENA`, `$CTL`) e os que a cultura definir no `check.sh` dela.
+  `falha` dentro de pipe ou subshell (`x | { falha …; }`) também reprova o check: ela deixa uma
+  marca em `$CTL/falhou`, que o motor confere ao sair.
   Helpers previstos (implemente no `check.sh` da cultura e documente no CLAUDE.md dela):
   - Python: `roda "python3 main.py" [ARQ_STDIN]` → `$SAIDA`, `$CODIGO`; `saida_tem "trecho"`;
     `saida_igual <<'EOF'`; `teste_escondido <<'EOF' … EOF` (um pytest gravado fora da arena,

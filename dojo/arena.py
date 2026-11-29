@@ -49,7 +49,10 @@ norm() { printf '%s' "$1" | tr -s ' \t\n' ' ' | sed 's/^ //; s/ $//'; }
 RESPOSTA="$(norm "$(cat "$CTL/resposta" 2>/dev/null)")"
 CWD="$(cat "$CTL/cwd" 2>/dev/null)"
 SHELL_PID="$(cat "$CTL/pid" 2>/dev/null)"  # o PID do shell de quem joga (o check roda num filho dele)
-falha() { printf '  \033[31m✗\033[0m %s\n' "$*"; exit 1; }
+# falha num subshell (`algo | saida_igual`, `( … )`) só sairia do subshell: a marca em
+# $CTL/falhou faz o check reprovar no fim mesmo assim
+rm -f "$CTL/falhou"; trap '[ -e "$CTL/falhou" ] && exit 1' EXIT
+falha() { printf '  \033[31m✗\033[0m %s\n' "$*"; : > "$CTL/falhou"; exit 1; }
 # certo no conteúdo, errado no formato (talhão 6 × talhao_6): avisa e sai com 3, que o pronto não conta
 solto() { norm "$1" | tr 'A-Z' 'a-z' | sed -E 's/(á|à|â|ã|ä|Á|À|Â|Ã|Ä)/a/g; s/(é|è|ê|ë|É|È|Ê|Ë)/e/g; s/(í|ì|î|ï|Í|Ì|Î|Ï)/i/g
   s/(ó|ò|ô|õ|ö|Ó|Ò|Ô|Õ|Ö)/o/g; s/(ú|ù|û|ü|Ú|Ù|Û|Ü)/u/g; s/(ç|Ç)/c/g; s/[ _-]+/_/g; s#^\./##; s#[/:]+$##'; }

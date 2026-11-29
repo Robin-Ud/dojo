@@ -154,6 +154,19 @@ with contextlib.redirect_stdout(io.StringIO()) as o:
 assert 'naoexiste' in o.getvalue()
 os.remove('pessoal/configs.json')
 PY
+python3 - <<'PY' && ok "check: falha num pipe/subshell reprova o check" || nok "falha em subshell"
+import os, sys, subprocess, tempfile, importlib; sys.path.insert(0, os.environ['DOJO_DIR'])
+import dojo
+arena = importlib.import_module('dojo.arena')
+dojo.ativar(dojo.Cultura('.'))
+def roda(corpo):
+    d = tempfile.mkdtemp()
+    env = dict(os.environ, DOJO_CTL=d, DOJO_ARENA=d)
+    return subprocess.run(['bash', '-c', arena.check_prelude() + corpo], env=env, capture_output=True, text=True, cwd=d)
+assert roda('echo x | { falha "msg"; }\ntrue\n').returncode != 0
+assert roda('( falha "msg" )\ntrue\n').returncode != 0
+assert roda('echo ok\n').returncode == 0
+PY
 ls -d /tmp/exemplo.* >/dev/null 2>&1 && nok "sobrou arena em /tmp" || ok "arenas limpas"
 
 cd / && rm -rf "$T"
