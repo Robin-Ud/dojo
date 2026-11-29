@@ -54,6 +54,11 @@ O caminho do PDF do jogador NÃO vai aqui (é pessoal): vai no `pessoal/configs.
 O comando `livro` (na arena bash/script; `livro()` no IPython) abre o livro do item:
 - `> livro: pda 4.1 · p. 85` → o PDF do jogador na página 85 + `desloca` (papers, evince ou
   okular; senão xdg-open). Sem PDF configurado, cai na `url` do livro.
+- `> livro: kr 1.5 · pdf 22` → a página 22 **do PDF**, sem `desloca` (pro livro cuja numeração
+  do PDF é a própria).
+- `> livro:` pode repetir no item (a lição do Modern C e o exercício do K&R): `livro` abre o
+  primeiro e lista os outros; `livro 2` (`livro(2)` no IPython) abre o segundo. A chave de cada
+  linha tem que existir em `livros` do configs.json: o `validar` reprova a que não existe.
 - `> livro: book ch04-02-references-and-borrowing#mutable-references · 4.2 …` (livro online,
   sem página) → `url` + `ch04-02-references-and-borrowing.html#mutable-references`.
 
@@ -92,7 +97,7 @@ Texto da missão. Linha começando com MISSÃO: fica em destaque. `código` e **
 
 > etapa: 1
 > arena: ipython            (opcional; o padrão vem da trilha)
-> livro: pda 4.1 · p. 92    (chave do livro, seção, página IMPRESSA)
+> livro: pda 4.1 · p. 92    (chave do livro, seção, página IMPRESSA; ou `pdf N`; pode repetir)
 > tipo: fazer | arrumar | investigar   (opcional)
 > fichas: ndarray, dtype    (lição: obrigatório; puzzle: opcional)
 > tags: fatia, mascara

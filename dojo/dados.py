@@ -94,7 +94,7 @@ def parse_itens(name: str) -> list[dict]:
         it = {'id': partes[0], 'titulo': partes[-1], 'rating': None,
               'dicas': [], 'solucao': '', 'tags': [], 'inicio': '',
               'setup': '', 'check': '', 'etapa': None, 'fichas': [],
-              'tipo': '', 'requer': [], 'sem': [], 'arena': '', 'livro': ''}
+              'tipo': '', 'requer': [], 'sem': [], 'arena': '', 'livros': []}
         if len(partes) == 3:
             it['rating'] = int(partes[1])
         for lang in ('setup', 'check'):
@@ -121,8 +121,10 @@ def parse_itens(name: str) -> list[dict]:
                 it[m.group(1)] = [f.strip() for f in m.group(2).split(',')]
             elif m.group(1) == 'tipo':
                 it['tipo'] = m.group(2).strip()
-            elif m.group(1) in ('arena', 'livro'):  # a arena do item (o padrão vem da trilha); onde no livro
-                it[m.group(1)] = m.group(2).strip()
+            elif m.group(1) == 'arena':  # a arena do item (o padrão vem da trilha)
+                it['arena'] = m.group(2).strip()
+            elif m.group(1) == 'livro':  # onde no livro; pode repetir (Modern C e o exercício do K&R)
+                it['livros'].append(m.group(2).strip())
         it['meta'] = '\n'.join(meta).strip()
         it['pergunta'] = bool(re.search(r'^\s*resp', it['check'], flags=re.M))
         itens.append(it)

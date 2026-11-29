@@ -34,6 +34,12 @@ def dica_entrega(it: dict) -> str:
     return ''
 
 
+def livro_sem_chave(it: dict) -> str:
+    """Todo `> livro:` aponta pra uma chave que a cultura declara em `livros`."""
+    falta = [r.split()[0] for r in it.get('livros', []) if r.split()[0] not in atual().livros]
+    return f"`> livro:` com chave que o configs.json não tem: {' '.join(falta)}" if falta else ''
+
+
 def fichas_faltando(it: dict, tem: list[dict]) -> str:
     """Lição tem que apontar as fichas dos comandos que ensina, e elas têm que existir
     (na trilha: já desbloqueadas na etapa da lição)."""
@@ -77,7 +83,7 @@ def validar(itens: list[dict], cfg: dict | None = None, fichas: list[dict] | Non
         if falta := falta_requer(it):
             print(f"  {C['d']}pulado  {it['id']:<16} {it['titulo']} (requer {falta}){C['0']}")
             continue
-        if motivo := dica_entrega(it):
+        if motivo := dica_entrega(it) or livro_sem_chave(it):
             erros += 1
             print(f"  {C['r']}FALHOU{C['0']}  {it['id']:<16} {it['titulo']}\n       {motivo}")
             continue

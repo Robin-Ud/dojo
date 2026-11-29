@@ -12,6 +12,7 @@ cd "$T/cultura" || exit 1
 cat > configs.json <<'J'
 {
   "cultura": {"nome": "exemplo", "icone": "🥋", "titulo": "cultura de teste", "dojo_api": 1,
+              "livros": {"kr": {"titulo": "K&R"}},
               "trilhas": [{"id": "base", "rating_inicial": 400, "sobre": "a trilha bash"},
                           {"id": "py", "arena": "ipython", "rating_inicial": 400, "sobre": "a trilha ipython"}]},
   "trilha_py": [{"nome": "listas", "sobre": "sorted"}],
@@ -133,6 +134,25 @@ c['dia'] = 'revisao'
 assert dojo.pool_do_dia([], {'base': itens}, [], c, date(2026, 3, 10)) == []              # nada jogado: nada pra rever
 assert dojo.pool_do_dia([], {'base': itens}, h, c, date(2026, 3, 10)) == [(p1, 'base', 2)]
 assert dojo.pool_do_dia([], {'base': itens}, h, c, date(2026, 3, 9)) == []                # jogado hoje não entra hoje
+PY
+python3 - <<'PY' && ok "livro: várias linhas, p. com desloca e pdf sem; chave que não existe reprova" || nok "livros"
+import os, sys, io, contextlib, json; sys.path.insert(0, os.environ['DOJO_DIR'])
+import dojo
+import importlib
+arena = importlib.import_module('dojo.arena'); validar = importlib.import_module('dojo.validar')
+dojo.ativar(dojo.Cultura('.'))
+open('livro_falso.pdf', 'w').close()  # o arquivo só precisa existir
+os.makedirs('pessoal', exist_ok=True)
+json.dump({'livros': {'kr': {'arquivo': os.path.abspath('livro_falso.pdf'), 'desloca': 12}}}, open('pessoal/configs.json', 'w'))
+it = {'id': 'x', 'titulo': 'x', 'livros': ['kr 1.5 · p. 4', 'kr 1.6 · pdf 22', 'naoexiste 1 · p. 9']}
+a = arena.livros_alvo(it)
+assert [x['pagina'] for x in a] == [16, 22], a  # p. 4 + desloca 12; pdf 22 sem desloca
+assert 'naoexiste' in validar.livro_sem_chave(it)
+assert validar.livro_sem_chave({'livros': ['kr 1.5 · p. 4']}) == ''
+with contextlib.redirect_stdout(io.StringIO()) as o:
+    assert validar.validar([dict(it, rating=None, etapa=None, requer=[], sem=[], dicas=[], solucao='', fichas=[], tipo='', arena='')]) == 1
+assert 'naoexiste' in o.getvalue()
+os.remove('pessoal/configs.json')
 PY
 ls -d /tmp/exemplo.* >/dev/null 2>&1 && nok "sobrou arena em /tmp" || ok "arenas limpas"
 

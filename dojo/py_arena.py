@@ -302,9 +302,9 @@ def instalar(ip, ctl: Path, arena: Path) -> None:
             with open(lidas, 'a', encoding='utf-8') as f:
                 f.write(nome + '\n')
 
-    def livro():
-        """Abre o livro do item na página (ou a página web, se o livro for online)."""
-        abrir_livro(ctl)
+    def livro(n=1):
+        """Abre o livro do item na página (ou a página web, se o livro for online); livro(2) = o segundo."""
+        abrir_livro(ctl, n)
 
     jogo = dict(pronto=pronto, responder=responder, dica=dica, meta=meta, reset=reset,
                 desisto=desisto, ficha=ficha, livro=livro)
@@ -324,14 +324,22 @@ def instalar(ip, ctl: Path, arena: Path) -> None:
     meta()
 
 
-def abrir_livro(ctl: Path) -> None:
-    """O `livro` das arenas: ctl/livro.json (o motor monta) diz o PDF e a página, ou a url."""
+def abrir_livro(ctl: Path, n: int = 1) -> None:
+    """O `livro` das arenas: ctl/livro.json (o motor monta) lista os livros do item, cada um
+    com o PDF e a página, ou a url. Abre o `n`-ésimo; com mais de um, mostra os outros."""
     try:
-        alvo = json.loads((ctl / 'livro.json').read_text(encoding='utf-8'))
+        alvos = json.loads((ctl / 'livro.json').read_text(encoding='utf-8'))
     except FileNotFoundError:
         print('esse item não aponta pra um livro')
         return
-    print(f"{COR['d']}{alvo.get('rotulo', '')}{COR['0']}")
+    if not 1 <= n <= len(alvos):
+        print(f'esse item tem {len(alvos)} livro(s)')
+        return
+    for i, a in enumerate(alvos, 1):
+        if len(alvos) > 1 or i == n:
+            marca = '→' if i == n else f'{i}'
+            print(f"{COR['d']}{marca} {a.get('rotulo', '')}{COR['0']}")
+    alvo = alvos[n - 1]
     casa = os.environ.get('DOJO_CASA') or next((v for k, v in os.environ.items() if k.endswith('_CASA')), '')
     env = dict(os.environ, HOME=casa or os.environ.get('HOME', ''))
     if alvo.get('arquivo'):
@@ -360,6 +368,6 @@ if __name__ == '__main__':
     if cmd == 'setup':
         rodar_setup(ctl, arena)
     elif cmd == 'livro':
-        abrir_livro(ctl)
+        abrir_livro(ctl, int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 1)
     elif cmd == 'validar':
         print(json.dumps(validar(ctl, arena), ensure_ascii=False))

@@ -148,9 +148,9 @@ ficha() {  # a história, as camadas (POSIX/GNU/Mac) e o cuidado de cada comando
     printf '\e[0m\n'
   fi
 }
-livro() {  # abre o livro do item na página (o PDF de quem joga) ou na url
+livro() {  # abre o livro do item na página (o PDF de quem joga) ou na url; livro 2 = o segundo
   [ -f "$DOJO_CTL/livro.json" ] || { echo "esse item não aponta pra um livro"; return; }
-  PATH="$DOJO_PATH_REAL" PYTHONPATH="$DOJO_MOTOR" python3 -P -m dojo.py_arena livro "$DOJO_CTL"
+  PATH="$DOJO_PATH_REAL" PYTHONPATH="$DOJO_MOTOR" python3 -P -m dojo.py_arena livro "$DOJO_CTL" "${1:-1}"
 }
 '''
 
@@ -172,28 +172,35 @@ def rc_texto() -> str:
     k = atual()
     return k.px(RC).replace('♞', k.icone) + k.extra('rc.sh') + k.px(RC_FIM)
 
-def livro_alvo(it: dict) -> dict:
-    """Pra onde o `livro()` leva: `> livro: pda 4.1 · p. 85` → o PDF do jogador na página
-    (pessoal/configs.json: livros.pda.arquivo e desloca); senão a url do livro no configs
-    da cultura (`book ch04-02-references#ancora · 4.2 …` → url + ch04-02-references.html#ancora)."""
-    if not it.get('livro'):
-        return {}
+def livro_alvo(ref: str) -> dict:
+    """Pra onde uma linha `> livro:` leva: `pda 4.1 · p. 85` → o PDF do jogador na página
+    impressa 85 (pessoal/configs.json: livros.pda.arquivo e desloca); `kr 1.5 · pdf 22` → a
+    página 22 do PDF, sem desloca (pro PDF com numeração própria); senão a url do livro no
+    configs da cultura (`book ch04-02-references#ancora · 4.2 …` → url + ch04-02-references.html#ancora)."""
     k = atual()
-    partes = it['livro'].split()
+    partes = ref.split()
     chave = partes[0]
     pub = k.livros.get(chave, {})
     meu = (carregar_cfg().get('livros') or {}).get(chave, {})
     alvo = {'rotulo': f"{pub.get('titulo', chave)} — {' '.join(partes[1:])}"}
-    m = re.search(r'\bp\.\s*(\d+)', it['livro'])
+    m = re.search(r'\bp\.\s*(\d+)', ref)
+    pdf = re.search(r'\bpdf\s+(\d+)', ref)
     arq = os.path.expanduser(meu.get('arquivo', ''))
     if arq and os.path.exists(arq):
         alvo['arquivo'] = arq
-        alvo['pagina'] = int(m.group(1)) + int(meu.get('desloca', 0)) if m else 1
+        alvo['pagina'] = (int(pdf.group(1)) if pdf else
+                          int(m.group(1)) + int(meu.get('desloca', 0)) if m else 1)
     if pub.get('url'):
-        sec = partes[1] if len(partes) > 1 and not m and re.fullmatch(r'[\w./-]+(#[\w-]+)?', partes[1]) else ''
+        sec = (partes[1] if len(partes) > 1 and not (m or pdf)
+               and re.fullmatch(r'[\w./-]+(#[\w-]+)?', partes[1]) else '')
         pg, _, ancora = sec.partition('#')
         alvo['url'] = pub['url'] + (pg + ('' if '.' in pg else '.html') + (f'#{ancora}' if ancora else '') if pg else '')
     return alvo if 'arquivo' in alvo or 'url' in alvo else {}
+
+
+def livros_alvo(it: dict) -> list[dict]:
+    """Os `> livro:` do item que essa máquina abre (PDF que existe ou url), na ordem."""
+    return [a for a in map(livro_alvo, it.get('livros', [])) if a]
 
 
 def py_inicio(ctl: str) -> str:
@@ -374,15 +381,15 @@ def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None
     rodape = (('responda com: `responder(SUA_RESPOSTA)`' if py else 'responda com: `responder SUA_RESPOSTA`')
               if it['pergunta'] else f"quando terminar: `{f_('pronto')}`")
     cab = it['id'] if modo in k.licoes else f"{it['id']} · {it['rating']}"
-    alvo = livro_alvo(it)
+    alvos = livros_alvo(it)
     extra = (td.get('rodape', '') + (f" · {f_('ficha')}" if fichas else '')
-             + (f" · {f_('livro')}" if alvo else ''))
+             + (f" · {f_('livro')}" if alvos else ''))
     meta = (f"\n{C['b']}{k.icone} {cab} — {it['titulo']}{C['0']}  {C['d']}({tipo}){C['0']}\n\n"
             f"{resumo_fichas(it, fichas)}{render(it['meta'])}\n\n{C['d']}{render(rodape)}"
             f"{C['d']} · {' · '.join(map(f_, ('dica', 'meta', 'reset', 'desisto')))}{extra}{C['0']}\n")
-    if alvo:
+    if alvos:
         with open(os.path.join(ctl, 'livro.json'), 'w', encoding='utf-8') as f:
-            json.dump(alvo, f, ensure_ascii=False)
+            json.dump(alvos, f, ensure_ascii=False)
     with open(os.path.join(ctl, 'meta.txt'), 'w') as f:
         f.write(meta)
     ref = solucao_diff(it, ctl) if td.get('referencia') == 'diff' else ''
