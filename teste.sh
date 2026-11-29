@@ -1,0 +1,92 @@
+#!/bin/bash
+# Teste do motor com uma cultura mínima montada em /tmp: prova que o dojo roda sem o xeque.
+DOJO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+T="$(mktemp -d /tmp/dojo_teste.XXXXXX)"
+export DOJO_ESTADO="$T/estado"
+falhas=0
+ok()  { echo "  ✓ $1"; }
+nok() { echo "  ✗ $1"; falhas=$((falhas+1)); }
+
+mkdir -p "$T/cultura"
+cd "$T/cultura" || exit 1
+cat > configs.json <<'J'
+{
+  "cultura": {"nome": "exemplo", "icone": "🥋", "titulo": "cultura de teste", "dojo_api": 1,
+              "trilhas": [{"id": "base", "rating_inicial": 400, "sobre": "a única trilha"}]},
+  "trilha_base": [{"nome": "contar", "sobre": "wc e companhia"}, {"nome": "depois", "sobre": "ainda nada"}],
+  "desbloqueio_base": {"limpos": 1, "janela": 3}
+}
+J
+cat > base.md <<'M'
+## b1-a · Contar linhas
+
+MISSÃO: diga quantas linhas tem `notas.txt`.
+
+> etapa: 1
+> fichas: wc
+> dica: tem um comando que conta
+> solucao: responder "$(wc -l < notas.txt)"
+
+```setup
+printf 'a\nb\nc\n' | arq notas.txt
+```
+
+```check
+resp "$(wc -l < "$ORIG/notas.txt")"
+```
+
+## b1-p1 · 400 · Apagar o lixo
+
+MISSÃO: apague `lixo.tmp` e deixe `bom.txt`.
+
+> etapa: 1
+> dica: qual comando remove arquivo?
+> solucao: rm lixo.tmp
+
+```setup
+echo x | arq lixo.tmp
+echo y | arq bom.txt
+```
+
+```check
+sumiu lixo.tmp
+intacto bom.txt
+```
+M
+cat > fichas_base.md <<'F'
+## wc · 1971
+> etapa: 1
+> resumo: conta linhas, palavras e bytes
+
+Veio no Unix V1.
+
+  cuidado    `wc -l` conta quebras de linha: a última linha sem \n não entra
+F
+cat > exemplo.py <<'P'
+import os, sys
+sys.path.insert(0, os.environ['DOJO_DIR'])
+import dojo
+from dojo import cli
+if __name__ == '__main__':
+    cli.rodar(dojo.Cultura(os.path.dirname(os.path.abspath(__file__))))
+P
+export DOJO_DIR
+X="python3 exemplo.py"
+
+echo "🧪 dojo — cultura mínima em $T"
+$X validar > validar.out 2>&1 && grep -q '0 falha' validar.out && ok "validar: crua falha, solução passa" || { nok "validar"; cat validar.out; }
+$X bobagem | grep -q 'uso: dojo exemplo \[base \[ID\] |' && ok "uso com o comando da cultura" || nok "uso"
+printf 'responder 3\n' | $X base b1-a > l.out 2>&1
+grep -q ',base-licao,b1-a,,ok,1,0,' pessoal/historico.csv && ok "lição registrada sem rating" || { nok "lição"; tail -5 l.out; }
+printf '%s\n' "cp \"\$DOJO_ESTADO/atual.json\" $T/ponteiro" 'rm lixo.tmp' pronto | $X base b1-p1 > p.out 2>&1
+grep -q ',base,b1-p1,400,ok,1,0,.*,400,' pessoal/historico.csv && ok "puzzle limpo: Elo da trilha começa em 400" || { nok "puzzle"; tail -5 p.out; }
+grep -q '"cultura": "exemplo"' "$T/ponteiro" 2>/dev/null && ok "ponteiro do tutor durante o jogo" || nok "ponteiro"
+[ ! -e "$DOJO_ESTADO/atual.json" ] && ok "ponteiro some no fim" || nok "ponteiro ficou"
+grep -q '🥋' p.out && ok "ícone da cultura no enunciado" || nok "ícone"
+$X stats | grep -q 'etapa 2/2' && ok "1 limpo abre a etapa 2" || nok "desbloqueio"
+$X lista | grep -q 'b1-p1' && ok "lista" || nok "lista"
+$X ficha wc | grep -q 'Unix V1' && ok "ficha pelo nome" || nok "ficha"
+ls -d /tmp/exemplo.* >/dev/null 2>&1 && nok "sobrou arena em /tmp" || ok "arenas limpas"
+
+cd / && rm -rf "$T"
+[ $falhas -eq 0 ] && echo "✅ tudo certo" || { echo "❌ $falhas falha(s)"; exit 1; }

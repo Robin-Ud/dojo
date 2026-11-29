@@ -1,0 +1,37 @@
+# dojo 🥋
+
+O motor de estudo do [xeque](https://github.com/Robin-Ud/xeque), separado pra servir a
+qualquer assunto. Cada desafio monta uma **arena descartável** em `/tmp`, abre um shell de
+verdade lá dentro e **confere o resultado** sozinho. Por cima disso vêm as dicas em escada,
+o Elo, as fichas (a história e o "quando não usar" de cada coisa) e as trilhas, com etapas
+que se desbloqueiam.
+
+O conteúdo mora nas **culturas**, cada uma no seu repo:
+
+| cultura | o quê | comando |
+|---|---|---|
+| [xeque](https://github.com/Robin-Ud/xeque) ♞ | shell, a máquina por dentro, LaTeX | `xeque` |
+| dojo-python 🐍 | Python do zero (Curso Intensivo) e análise de dados (numpy/pandas) | `dojo python` |
+| dojo-rust 🦀 | o Rust Book | `dojo rust` |
+| dojo-c 🔧 | C23 | `dojo c` |
+
+Puro Python, só a biblioteca padrão. Linux.
+
+## Usar
+
+```bash
+dojo                # as culturas instaladas
+dojo python         # entra numa (menu, trilhas, stats, fichas…)
+dojo atualizar      # git pull do motor e de todas as culturas
+```
+
+O motor fica em `~/.local/share/dojo` (ou em `$DOJO_DIR`); o `xeque.sh` baixa ele sozinho na
+primeira vez. As culturas são achadas ao lado do dojo e em `~/.local/share` (ou em
+`$DOJO_CULTURAS`, pastas separadas por `:`). O que é de quem joga (histórico, tema, configs)
+fica no `pessoal/` de cada cultura, fora do git.
+
+## Fazer uma cultura
+
+Veja o [CULTURA.md](CULTURA.md): o `configs.json` com o bloco `cultura`, o formato dos itens
+e das fichas, e os helpers de cada arena. O [teste.sh](teste.sh) monta uma cultura mínima e
+serve de exemplo.
