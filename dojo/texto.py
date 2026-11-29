@@ -46,7 +46,7 @@ def render_ficha(fi: dict) -> str:
     rotulos = '|'.join(ROTULOS + [re.escape(r) for r in atual().rotulos_ficha])
     corpo = re.sub(rf'^(\s+)({rotulos})(?![\w×])', cor, fi['texto'], flags=re.M)
     tag = tag_papel(fi, longa=True)
-    return f"{C['b']}♞ ficha · {fi['cab']}{C['0']}{'  ' + tag if tag else ''}\n\n{render(corpo)}\n"
+    return f"{C['b']}{atual().icone} ficha · {fi['cab']}{C['0']}{'  ' + tag if tag else ''}\n\n{render(corpo)}\n"
 
 def resumo_fichas(it: dict, fichas: list[dict]) -> str:
     """O topo da lição: uma linha por ficha (ano + por quê). A inteira: `ficha NOME`."""
