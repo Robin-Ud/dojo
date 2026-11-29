@@ -48,7 +48,7 @@ Se a cultura precisa de ganchos em Python (o xeque: PATH por etapa, `xeque mapa`
 }
 ```
 O caminho do PDF do jogador NÃO vai aqui (é pessoal): vai no `pessoal/configs.json` dele como
-`"livros": {"pda": {"arquivo": "~/downloads/Python-for-Data-Analysis.pdf", "desloca": 18}}`
+`"livros": {"pda": {"arquivo": "~/etc/livros/python/Python-for-Data-Analysis-3ed.pdf", "desloca": 18}}`
 (`desloca` = página do PDF − página impressa).
 
 O comando `livro` (na arena bash/script; `livro()` no IPython) abre o livro do item:
