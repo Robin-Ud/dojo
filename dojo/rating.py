@@ -78,12 +78,17 @@ def pool_do_dia(puzzles: list[dict], trilhas: dict[str, list[dict]], hist: list[
                 cfg: dict, dia: date) -> list[tuple[dict, str, int]]:
     """O que pode cair no do dia: (item, trilha, etapa) dos livres e dos puzzles das etapas
     já abertas de cada trilha — senão a trilha que você não está jogando nunca é revista.
-    A etapa é a de ontem: desbloquear hoje não troca o puzzle de hoje."""
+    A etapa é a de ontem: desbloquear hoje não troca o puzzle de hoje.
+    Com `"dia": "revisao"` no configs: só o que você já jogou (até ontem), de todas as
+    trilhas e do livre — revisão pura, nada novo."""
     ate_ontem = [h for h in hist if h['data_hora'][:10] < dia.isoformat()]
-    pool = [(p, 'livre', 0) for p in puzzles]
+    revisao = cfg.get('dia') == 'revisao'
+    feitos = {h['id'] for h in ate_ontem if h['modo'] not in atual().licoes}
+    pool = [(p, 'livre', 0) for p in puzzles if not revisao or p['id'] in feitos]
     for t, itens in trilhas.items():
         n = etapa_atual(ate_ontem, itens, cfg, t)
-        pool += [(p, t, n) for p in itens if p['rating'] and p['etapa'] <= n]
+        pool += [(p, t, n) for p in itens if p['rating'] and p['etapa'] <= n
+                 and (not revisao or p['id'] in feitos)]
     return pool
 
 def puzzle_do_dia(pool: list, dia: date):

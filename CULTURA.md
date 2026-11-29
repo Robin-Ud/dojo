@@ -74,6 +74,9 @@ No bloco `cultura`: `prefixo` (das variáveis da arena; padrão `DOJO`), `comand
 `dojo <nome>`), `livre` (`{"licoes", "puzzles", "fichas"}`: o tutor e os puzzles fora de
 trilha, como no xeque) e `rotulos_ficha` (rótulos extras que ganham cor na ficha).
 
+No `pessoal/configs.json` de quem joga: `"dia": "revisao"` faz o do dia sortear só entre o que
+já foi jogado (todas as trilhas), em vez de trazer puzzle novo.
+
 ## Item (igual ao xeque, com dois campos novos)
 
 ```

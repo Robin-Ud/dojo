@@ -86,6 +86,19 @@ grep -q '🥋' p.out && ok "ícone da cultura no enunciado" || nok "ícone"
 $X stats | grep -q 'etapa 2/2' && ok "1 limpo abre a etapa 2" || nok "desbloqueio"
 $X lista | grep -q 'b1-p1' && ok "lista" || nok "lista"
 $X ficha wc | grep -q 'Unix V1' && ok "ficha pelo nome" || nok "ficha"
+python3 - <<'PY' && ok "do dia em revisão: só o que já foi jogado, até ontem" || nok "do dia revisão"
+import os, sys; sys.path.insert(0, os.environ['DOJO_DIR'])
+from datetime import date
+import dojo
+dojo.ativar(dojo.Cultura('.'))
+c = dojo.carregar_cfg(); itens = dojo.carregar_itens(c, 'base.md'); p1 = next(i for i in itens if i['id'] == 'b1-p1')
+h = [{'modo': 'base', 'id': 'b1-p1', 'resultado': 'ok', 'rating_depois': '410', 'data_hora': '2026-03-09T10:00:00'}]
+assert len(dojo.pool_do_dia([], {'base': itens}, [], c, date(2026, 3, 10))) == 1          # padrão: as etapas abertas
+c['dia'] = 'revisao'
+assert dojo.pool_do_dia([], {'base': itens}, [], c, date(2026, 3, 10)) == []              # nada jogado: nada pra rever
+assert dojo.pool_do_dia([], {'base': itens}, h, c, date(2026, 3, 10)) == [(p1, 'base', 2)]
+assert dojo.pool_do_dia([], {'base': itens}, h, c, date(2026, 3, 9)) == []                # jogado hoje não entra hoje
+PY
 ls -d /tmp/exemplo.* >/dev/null 2>&1 && nok "sobrou arena em /tmp" || ok "arenas limpas"
 
 cd / && rm -rf "$T"
