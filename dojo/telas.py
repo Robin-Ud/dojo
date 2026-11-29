@@ -61,7 +61,7 @@ def tela_stats(ctx: dict) -> None:
         puzzles, licoes = ctx['puzzles'], ctx['licoes']
         jog = [h for h in hist if categoria(h['modo']) == 'livre' and h['modo'] not in k.licoes]
         r = rating_atual(hist, cfg)
-        pico = max([int(h['rating_depois']) for h in jog] or [r])
+        pico = max([int(h['rating_depois']) for h in jog if h['rating_depois']] or [r])  # jogo antigo sem rating não conta
         limpos = sum(h['resultado'] == 'ok' for h in jog)
         print(f"\n{C['b']}livre {r}{C['0']}  pico {pico}  {C['cy']}{faixa(hist)}{C['0']}")
         print(f"puzzles jogados {len(jog)} · limpos {limpos}"
