@@ -51,6 +51,12 @@ O caminho do PDF do jogador NÃO vai aqui (é pessoal): vai no `pessoal/configs.
 `"livros": {"pda": {"arquivo": "~/downloads/Python-for-Data-Analysis.pdf", "desloca": 18}}`
 (`desloca` = página do PDF − página impressa).
 
+O comando `livro` (na arena bash/script; `livro()` no IPython) abre o livro do item:
+- `> livro: pda 4.1 · p. 85` → o PDF do jogador na página 85 + `desloca` (papers, evince ou
+  okular; senão xdg-open). Sem PDF configurado, cai na `url` do livro.
+- `> livro: book ch04-02-references-and-borrowing#mutable-references · 4.2 …` (livro online,
+  sem página) → `url` + `ch04-02-references-and-borrowing.html#mutable-references`.
+
 Chaves de uma trilha (só `id` é obrigatória):
 
 | chave | padrão | o quê |

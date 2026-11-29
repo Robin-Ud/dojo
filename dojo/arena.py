@@ -148,6 +148,10 @@ ficha() {  # a história, as camadas (POSIX/GNU/Mac) e o cuidado de cada comando
     printf '\e[0m\n'
   fi
 }
+livro() {  # abre o livro do item na página (o PDF de quem joga) ou na url
+  [ -f "$DOJO_CTL/livro.json" ] || { echo "esse item não aponta pra um livro"; return; }
+  PATH="$DOJO_PATH_REAL" PYTHONPATH="$DOJO_MOTOR" python3 -P -m dojo.py_arena livro "$DOJO_CTL"
+}
 '''
 
 # o fim do RC, depois do rc.sh da cultura
@@ -317,6 +321,7 @@ def env_arena(arena: str, ctl: str, inicio: str, bin: bool = False, trava: bool 
                 P('DOJO_INICIO'): inicio, P('DOJO_PATH_REAL'): env.get('PATH', '/usr/bin:/bin'),
                 P('DOJO_SHELLHIST'): cul.shell_hist(t if bin else None), 'LESSHISTFILE': '-',
                 P('DOJO_LIDAS'): cul.fichas_lidas,
+                P('DOJO_MOTOR'): DOJO_RAIZ,
                 'XDG_CONFIG_HOME': env.get('XDG_CONFIG_HOME', f'{real}/.config'),
                 'XDG_DATA_HOME': env.get('XDG_DATA_HOME', f'{real}/.local/share'),
                 'XDG_STATE_HOME': env.get('XDG_STATE_HOME', f'{real}/.local/state'),
@@ -371,7 +376,7 @@ def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None
     cab = it['id'] if modo in k.licoes else f"{it['id']} · {it['rating']}"
     alvo = livro_alvo(it)
     extra = (td.get('rodape', '') + (f" · {f_('ficha')}" if fichas else '')
-             + (f" · {f_('livro')}" if alvo and py else ''))
+             + (f" · {f_('livro')}" if alvo else ''))
     meta = (f"\n{C['b']}{k.icone} {cab} — {it['titulo']}{C['0']}  {C['d']}({tipo}){C['0']}\n\n"
             f"{resumo_fichas(it, fichas)}{render(it['meta'])}\n\n{C['d']}{render(rodape)}"
             f"{C['d']} · {' · '.join(map(f_, ('dica', 'meta', 'reset', 'desisto')))}{extra}{C['0']}\n")
