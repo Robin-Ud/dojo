@@ -102,7 +102,8 @@ Texto da missão. Linha começando com MISSÃO: fica em destaque. `código` e **
 > tipo: fazer | arrumar | investigar   (opcional)
 > fichas: ndarray, dtype    (lição: obrigatório; puzzle: opcional)
 > tags: fatia, mascara
-> requer: cargo, rustc      (opcional: comando que a máquina precisa ter)
+> requer: cargo, rustc      (opcional: comando que a máquina precisa ter; `a|b` = um dos dois;
+>                            `lib:asan` = a libasan.so.N instalada, pelo ldconfig)
 > dica: (1) no que pensar, sem código
 > dica: (2) qual função/método/flag, sem a linha montada
 > dica: (3) só nos difíceis: formato com buraco `___`

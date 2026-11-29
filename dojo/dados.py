@@ -155,6 +155,10 @@ def _tem(alvo: str) -> bool:
     elif alvo.startswith('tex:'):  # pacote do TeX Live: o .sty existe na árvore?
         r = bool(shutil.which('kpsewhich')) and subprocess.run(
             ['kpsewhich', f'{alvo[4:]}.sty'], capture_output=True).returncode == 0
+    elif alvo.startswith('lib:'):  # biblioteca do sistema: o ldconfig lista libNOME.so.<n>
+        ldc = next((p for p in ('/sbin/ldconfig', '/usr/sbin/ldconfig') if os.path.exists(p)), '')
+        saida = subprocess.run([ldc, '-p'], capture_output=True, text=True).stdout if ldc else ''
+        r = bool(re.search(rf'^\s*lib{re.escape(alvo[4:])}\.so\.\d', saida, flags=re.M))
     else:
         r = os.path.exists(alvo) if alvo.startswith('/') else bool(shutil.which(alvo))
     _TEM_CACHE[alvo] = r
@@ -162,8 +166,8 @@ def _tem(alvo: str) -> bool:
 
 def falta_requer(it: dict) -> str:
     """`> requer: systemd, rpm|dpkg`: cada termo precisa de uma das alternativas
-    (comando no PATH, caminho que existe, `systemd` ou `tex:pacote` = o .sty na
-    árvore do TeX Live). Devolve o primeiro que falta."""
+    (comando no PATH, caminho que existe, `systemd`, `tex:pacote` = o .sty na
+    árvore do TeX Live ou `lib:nome` = a libnome.so.N que o ldconfig lista). Devolve o primeiro que falta."""
     return next((t for t in it['requer'] if not any(_tem(a.strip()) for a in t.split('|'))), '')
 
 def parse_fichas(name: str) -> list[dict]:

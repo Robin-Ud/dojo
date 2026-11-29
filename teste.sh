@@ -197,6 +197,15 @@ M
 $X validar > validar.out 2>&1
 grep -q '1 falha' validar.out && grep -q 'a solução parou em: false' validar.out && ok "script: passo que falha na solução reprova e mostra onde parou" || { nok "solucao_estrita"; cat validar.out; }
 cd "$T/cultura" || exit 1
+python3 - <<'PY' && ok "requer lib:: lib:c existe, lib:naoexiste não" || nok "requer lib:"
+import os, sys, importlib; sys.path.insert(0, os.environ['DOJO_DIR'])
+import dojo
+dados = importlib.import_module('dojo.dados')
+dojo.ativar(dojo.Cultura('.'))
+assert dados.falta_requer({'requer': ['lib:c']}) == ''
+assert dados.falta_requer({'requer': ['lib:naoexiste']}) == 'lib:naoexiste'
+assert dados.falta_requer({'requer': ['lib:naoexiste|lib:c']}) == ''
+PY
 ls -d /tmp/exemplo.* >/dev/null 2>&1 && nok "sobrou arena em /tmp" || ok "arenas limpas"
 
 cd / && rm -rf "$T"
