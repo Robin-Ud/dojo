@@ -1,6 +1,6 @@
 # dojo 🥋
 
-O motor de estudo do [xeque](https://github.com/Robin-Ud/xeque), separado pra servir a
+O motor de estudo, nascido do xeque (hoje a cultura shell), feito pra servir a
 qualquer assunto. Cada desafio monta uma **arena descartável** em `/tmp`, abre lá dentro um
 shell ou um IPython de verdade e **confere o resultado** sozinho. Por cima disso vêm as dicas em escada,
 o Elo, as fichas (a história e o "quando não usar" de cada coisa) e as trilhas, com etapas
@@ -10,7 +10,7 @@ O conteúdo mora nas **culturas**, cada uma no seu repo:
 
 | cultura | o quê | comando |
 |---|---|---|
-| [xeque](https://github.com/Robin-Ud/xeque) ♞ | shell, a máquina por dentro | `xeque` |
+| [dojo-shell](https://github.com/Robin-Ud/dojo-shell) 🐚 | o shell e a máquina por dentro | `dojo shell` |
 | dojo-latex 📄 | LaTeX: do esqueleto ao TCC em ABNT (lshort) | `dojo latex` |
 | dojo-python 🐍 | Python do zero (Curso Intensivo) e análise de dados (numpy/pandas) | `dojo python` |
 | dojo-rust 🦀 | o Rust Book | `dojo rust` |

@@ -1,6 +1,6 @@
-"""A cultura ativa: o repo de conteúdo que o motor está rodando (xeque, python, rust…).
+"""A cultura ativa: o repo de conteúdo que o motor está rodando (shell, python, rust…).
 
-Tudo que era constante no xeque (as trilhas, os modos de lição, o comando que reabre um
+Tudo que era constante na primeira cultura (as trilhas, os modos de lição, o comando que reabre um
 item, os caminhos do pessoal/) vem daqui. Um processo roda uma cultura só: `ativar()`
 no começo, e o resto do motor pergunta pra `atual()`.
 """
@@ -19,7 +19,7 @@ class Ganchos:
     """O que a cultura pode trocar no motor. Cada método devolve None/'' = comportamento padrão."""
 
     def path(self, cfg: dict, fichas: list[dict], n: int, t: str) -> dict | None:
-        """PATH próprio da etapa (o nativo do xeque): {'cmds', 'camada', 'fichas'} ou None."""
+        """PATH próprio da etapa (o nativo do shell): {'cmds', 'camada', 'fichas'} ou None."""
         return None
 
     def montar_bin(self, bindir: str, path: dict) -> None:
@@ -30,7 +30,7 @@ class Ganchos:
         return None
 
     def linha_stats(self, t: str, n: int, cfg: dict) -> str | None:
-        """Linha extra embaixo da trilha no `stats` (o xeque mostra o PATH)."""
+        """Linha extra embaixo da trilha no `stats` (o shell mostra o PATH)."""
         return None
 
     def vazia(self, t: str) -> bool:
@@ -38,10 +38,10 @@ class Ganchos:
         return False
 
     def pos_acerto(self, it: dict, modo: str, tentativa: dict) -> None:
-        """Depois de um acerto fora de lição (o xeque pergunta o que estava por trás)."""
+        """Depois de um acerto fora de lição (o shell pergunta o que estava por trás)."""
 
     def comando(self, cmd: str, arg: str | None, ctx: dict) -> bool:
-        """Subcomando próprio da cultura (ex.: `xeque mapa`). True = tratou."""
+        """Subcomando próprio da cultura (ex.: `dojo shell mapa`). True = tratou."""
         return False
 
     def uso_extra(self) -> list[str]:
@@ -65,7 +65,7 @@ class Cultura:
         self.icone = d.get('icone', '♞')
         self.titulo = d.get('titulo', '')
         self.comando = d.get('comando', f'dojo {self.nome}')
-        # prefixo das variáveis da arena: o xeque usa XEQUE_ (os itens dele já dependem disso)
+        # prefixo das variáveis da arena (a cultura troca DOJO_ por outro se os itens dela dependem disso)
         self.prefixo = d.get('prefixo', 'DOJO')
         self.livre = d.get('livre')  # {'licoes', 'puzzles', 'fichas'} ou None
         self.livros = d.get('livros', {})

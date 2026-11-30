@@ -2,7 +2,7 @@
 
   dojo                    menu (num terminal): o do dia geral, as culturas com o Elo de cada trilha
   dojo lista              lista as culturas (é o que `dojo` imprime sem terminal, pra scripts)
-  dojo NOME [args]        roda a cultura (dojo python, dojo rust …); o xeque também tem o comando `xeque`
+  dojo NOME [args]        roda a cultura (dojo python, dojo rust …)
   dojo dia                roda o do dia geral: revisão de algo já jogado em qualquer cultura
   dojo dia --mostrar      só diz qual é (cultura, trilha, id, título), sem rodar
   dojo atualizar          git pull do motor e de todas as culturas
@@ -25,7 +25,7 @@ C = {'b': '\033[1m', 'd': '\033[2m', 'g': '\033[32m', 'r': '\033[31m', '0': '\03
 
 
 def rodar(pasta: str, args: list[str]) -> None:
-    """A cultura com ganchos próprios tem um <nome>.py (o xeque.py); as outras rodam no padrão."""
+    """A cultura com ganchos próprios tem um <nome>.py (o shell.py); as outras rodam no padrão."""
     sys.path.insert(0, DOJO_DIR)
     nome = json.load(open(os.path.join(pasta, 'configs.json'), encoding='utf-8'))['cultura'].get('nome')
     script = os.path.join(pasta, f'{nome}.py')

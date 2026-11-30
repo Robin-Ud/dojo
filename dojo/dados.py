@@ -138,7 +138,7 @@ def carregar_itens(cfg: dict, chave: str) -> list[dict]:
     """O conteúdo base com o tema local por cima: item do tema troca o do base com
     o mesmo id (mesma ordem, histórico continua valendo); id só do tema vai pro fim;
     item novo do base aparece neutro até alguém tematizar."""
-    arq = cfg.get(chave, chave)  # chave do configs.json (xeque) ou o próprio nome do .md
+    arq = cfg.get(chave, chave)  # chave do configs.json ou o próprio nome do .md
     base = parse_itens(arq)
     if not cfg.get('tema'):
         return base

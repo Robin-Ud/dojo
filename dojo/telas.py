@@ -313,7 +313,7 @@ def menu_trilhas(hist: list[dict], cfg: dict, pra_ler: int, ctx: dict) -> None:
         loop_trilha(ctx['trilhas'][t]['itens'], ctx['trilhas'][t]['fichas'], cfg, t=t)
 
 def primeiras_fichas(ctx: dict) -> list[dict]:
-    """O leitor e a lista de fichas são da primeira trilha (no xeque, a nativa)."""
+    """O leitor e a lista de fichas são da primeira trilha (no shell, a nativa)."""
     return ctx['trilhas'][atual().ids[0]]['fichas']
 
 def abertas(ctx: dict, hist: list[dict]) -> list[dict]:

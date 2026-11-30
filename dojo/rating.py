@@ -194,7 +194,7 @@ def registrar(it: dict, modo: str, res: dict, cfg: dict) -> None:
         print(f"{C['d']}solução de referência:{C['0']}")
         for c in it['solucao'].strip().splitlines():
             print(f"  {C['g']}{c}{C['0']}")
-    if res['ok'] and not licao:  # a cultura pode perguntar algo (o xeque: o que estava por trás)
+    if res['ok'] and not licao:  # a cultura pode perguntar algo (o shell: o que estava por trás)
         atual().ganchos.pos_acerto(it, modo, tentativa)
     append_tentativa(tentativa)
 

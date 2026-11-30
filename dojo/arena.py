@@ -1,7 +1,7 @@
 """Arena bash: a pasta descartável em /tmp, o bash de verdade lá dentro, o check.
 
-Os helpers do motor (setup, check, RC) usam DOJO_*; a cultura troca o prefixo
-(o xeque usa XEQUE_) e acrescenta os dela no setup.sh, check.sh e rc.sh.
+Os helpers do motor (setup, check, RC) usam DOJO_*; a cultura pode trocar o prefixo
+e acrescenta os dela no setup.sh, check.sh e rc.sh.
 """
 import difflib
 import json
@@ -346,7 +346,7 @@ def env_arena(arena: str, ctl: str, inicio: str, bin: bool = False, trava: bool 
             os.makedirs(env[k], exist_ok=True)
         env[P('DOJO_CASA')] = real
     td = cul.trilha(t) if t in cul.ids else {}
-    # a trilha liga o que o rc.sh dela precisa (o latex: XEQUE_TEX) e a home real pra abrir programas
+    # a trilha liga o que o rc.sh dela precisa (ex.: a variável TEX do latex, com o prefixo da cultura) e a home real pra abrir programas
     env.update({P(a): v for a, v in td.get('env', {}).items()})
     if td.get('casa'):
         env[P('DOJO_CASA')] = real

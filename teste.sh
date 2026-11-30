@@ -1,5 +1,5 @@
 #!/bin/bash
-# Teste do motor com uma cultura mínima montada em /tmp: prova que o dojo roda sem o xeque.
+# Teste do motor com uma cultura mínima montada em /tmp: prova que o dojo roda sem nenhuma cultura de verdade.
 DOJO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 T="$(mktemp -d /tmp/dojo_teste.XXXXXX)"
 export DOJO_ESTADO="$T/estado"

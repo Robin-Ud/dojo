@@ -1,11 +1,11 @@
 # Como fazer uma cultura (o contrato entre o motor e o conteúdo)
 
-Cada **cultura** é um repo com conteúdo em markdown + `configs.json`. O xeque é a cultura mais
+Cada **cultura** é um repo com conteúdo em markdown + `configs.json`. O dojo-shell é a cultura mais
 completa e serve de exemplo de tom, de tamanho de missão e de escada de dicas (o `CLAUDE.md`
 dele tem as regras de conteúdo, que valem pra todas). O `./teste.sh` do dojo monta uma cultura
 mínima do zero.
 
-> **Estado das arenas:** `bash` (a do xeque), `ipython` (a trilha dados do dojo-python) e
+> **Estado das arenas:** `bash` (a do shell), `ipython` (a trilha dados do dojo-python) e
 > `script` (o Rust e a trilha base do dojo-python) estão prontas. `projeto` e `notebook` vêm depois.
 
 ## Estrutura de uma cultura
@@ -18,13 +18,13 @@ mínima do zero.
   setup.sh            (opcional) helpers bash extras pro ```setup```   — arena bash/script
   check.sh            (opcional) helpers bash extras pro ```check```   — arena bash/script
   rc.sh               (opcional) funções extras no shell de quem joga  — arena bash/script
-  CLAUDE.md           regras da cultura (no estilo do CLAUDE.md do xeque)
+  CLAUDE.md           regras da cultura (no estilo do CLAUDE.md do dojo-shell)
   README.md           curto: o que é, como jogar (`dojo <nome>`), de onde vem o conteúdo
   LICENSE / NOTICE    se citar texto de terceiros (Rust Book: MIT/Apache-2.0, atribuição)
 ```
 
-Comando: `dojo <nome> [<trilha> [ITEM]] | lista | stats | ficha ...` (o xeque continua `xeque`).
-Se a cultura precisa de ganchos em Python (o xeque: PATH por etapa, `xeque mapa`), ela tem um
+Comando: `dojo <nome> [<trilha> [ITEM]] | lista | stats | ficha ...`.
+Se a cultura precisa de ganchos em Python (o shell: PATH por etapa, `dojo shell mapa`), ela tem um
 `<nome>.py` que chama `dojo.cli.rodar(Cultura(pasta, Ganchos()))`; senão o `dojo` roda no padrão.
 
 ## configs.json
@@ -66,7 +66,7 @@ Chaves de uma trilha (só `id` é obrigatória):
 
 | chave | padrão | o quê |
 |---|---|---|
-| `sub` | o id | o subcomando (`xeque trilha` é a nativa) |
+| `sub` | o id | o subcomando (`dojo shell trilha` é a nativa) |
 | `itens` / `arquivo` | `<id>.md` | o arquivo dos itens (ou uma chave do configs que diz qual) |
 | `fichas` | `fichas_<id>.md` | o arquivo das fichas (idem) |
 | `etapas`, `desbloqueio` | `trilha_<id>`, `desbloqueio_<id>` | as chaves do configs com as etapas e a regra |
@@ -84,14 +84,14 @@ Chaves de uma trilha (só `id` é obrigatória):
 
 No bloco `cultura`: `prefixo` (das variáveis da arena; padrão `DOJO`), `comando` (padrão
 `dojo <nome>`), `livre` (`{"licoes", "puzzles", "fichas"}`: o tutor e os puzzles fora de
-trilha, como no xeque) e `rotulos_ficha` (rótulos extras que ganham cor na ficha).
+trilha, como no shell) e `rotulos_ficha` (rótulos extras que ganham cor na ficha).
 
 O do dia é um só, do dojo (não da cultura): sempre revisão, sorteado entre o que já foi jogado
 até ontem em qualquer cultura, nos puzzles livres e nas etapas já abertas de cada trilha. A
 cultura não configura nada disso (a chave `"dia"` do configs deixou de existir) e só precisa
 aceitar `<comando> dia ID`, que o motor já trata: roda aquele item como do dia.
 
-## Item (igual ao xeque, com dois campos novos)
+## Item (igual ao do dojo-shell, com dois campos novos)
 
 ```
 ## d1-p2 · 520 · Título curto
@@ -179,15 +179,15 @@ variáveis voltam ao começo), `desisto()`, `ficha('nome')`, `livro()`. Cada cé
 
 ## Arena `script` (trilha base do Curso Intensivo; Rust)
 
-Quem joga ganha um **bash** na arena (igual ao xeque: `pronto`, `responder X`, `dica`, `meta`,
+Quem joga ganha um **bash** na arena (igual ao shell: `pronto`, `responder X`, `dica`, `meta`,
 `reset`, `desisto`, `ficha`), com arquivos pra editar no `code`/`vi`. A trilha `script` já vem
 com `referencia: diff` e `casa: true` (`$DOJO_CASA` = a home real: o rustup e o editor acham a
 config). O `PYTHONUSERBASE` aponta pra home real em toda arena, então o que foi instalado com
 `pip --user` (pytest, pandas) continua aparecendo com `HOME` = arena.
-- ```` ```setup ```` é **bash** (`set -e`) com os helpers do xeque: `arq ARQ <<'EOF' … EOF`
+- ```` ```setup ```` é **bash** (`set -e`) com os helpers do motor: `arq ARQ <<'EOF' … EOF`
   (cria arquivo com o stdin), `bytes`, `quando`, `awkr` (sorteio portátil). A cultura pode
   acrescentar helpers no `setup.sh` dela (ex.: `crate nome` = `cargo new --vcs none -q`).
-- ```` ```check ```` é **bash** com os helpers do xeque (`resp`, `resp_num`, `existe`, `falha`,
+- ```` ```check ```` é **bash** com os helpers do motor (`resp`, `resp_num`, `existe`, `falha`,
   `usou`, `intacto`, `$ORIG`, `$ARENA`, `$CTL`) e os que a cultura definir no `check.sh` dela.
   `falha` dentro de pipe ou subshell (`x | { falha …; }`) também reprova o check: ela deixa uma
   marca em `$CTL/falhou`, que o motor confere ao sair.

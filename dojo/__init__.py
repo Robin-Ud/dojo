@@ -1,4 +1,4 @@
-"""dojo — o motor de estudo do xeque, pra qualquer cultura (shell, latex, python, rust…).
+"""dojo — o motor de estudo, pra qualquer cultura (shell, latex, python, rust…).
 
 Uma cultura é um repo de conteúdo (itens e fichas em markdown + configs.json com o bloco
 "cultura") que chama `dojo.cli.rodar(Cultura(pasta, ganchos))`. O motor monta a arena, abre
