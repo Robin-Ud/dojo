@@ -21,8 +21,10 @@ Puro Python, só a biblioteca padrão (a arena IPython pede o `ipython`). Linux.
 ## Usar
 
 ```bash
-dojo                # as culturas instaladas
+dojo                # menu central: o do dia geral e cada cultura com o Elo das trilhas
+                    # (sem terminal, ou `dojo lista`: só lista as culturas, pra scripts)
 dojo python         # entra numa (menu, trilhas, stats, fichas…)
+dojo dia            # roda o do dia geral; `dojo dia --mostrar` só diz qual é
 dojo atualizar      # git pull do motor e de todas as culturas
 ```
 
@@ -31,7 +33,8 @@ primeira vez. As culturas são achadas ao lado do dojo e em `~/.local/share` (ou
 `$DOJO_CULTURAS`, pastas separadas por `:`). O que é de quem joga (histórico, tema, configs)
 fica no `pessoal/` de cada cultura, fora do git.
 
-O **do dia** é geral e sempre revisão: sorteia, pela data, um item que você já jogou até ontem em
+No menu central, o 🔥 conta os dias seguidos com qualquer jogo em qualquer cultura, e escolher
+uma cultura abre o menu dela (ao sair, volta pro central). O **do dia** é geral e sempre revisão: sorteia, pela data, um item que você já jogou até ontem em
 qualquer cultura (livres e etapas já abertas de cada trilha). `<cultura> dia` roda o do dia
 mesmo que ele seja de outra cultura; `<cultura> dia ID` roda aquele item como do dia. A chave
 `"dia"` do `configs.json` deixou de existir.

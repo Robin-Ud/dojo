@@ -240,7 +240,11 @@ assert geral.do_dia_geral(cs, date.today() - timedelta(days=3)) is None         
 assert geral.feito_hoje(cs) and not geral.feito_hoje({'ga': cs['ga']})
 assert geral.ofensiva_geral(cs) == 3 and geral.ofensiva_geral({'ga': cs['ga']}) == 1
 PY
-$X dia naoexiste 2>&1 | grep -q "não está" && ok "dia ID fora do pool: avisa e sai" || nok "dia ID"
+PYTHONPATH="$DOJO_DIR" python3 -m dojo lista < /dev/null > lista.out 2>&1
+grep -q 'ga' lista.out && grep -q 'gb' lista.out && ok "dojo lista (sem tty) lista as duas" || { nok "dojo lista"; cat lista.out; }
+PYTHONPATH="$DOJO_DIR" python3 -m dojo dia --mostrar < /dev/null > mostrar.out 2>&1
+grep -Eq '(ga · tga · ga-1|gb · tgb · gb-1)' mostrar.out && ok "dojo dia --mostrar imprime o item" || { nok "dojo dia --mostrar"; cat mostrar.out; }
+cd "$T/cultura" && $X dia naoexiste 2>&1 | grep -q "não está" && ok "dia ID fora do pool: avisa e sai" || nok "dia ID"
 unset DOJO_CULTURAS
 ls -d /tmp/exemplo.* >/dev/null 2>&1 && nok "sobrou arena em /tmp" || ok "arenas limpas"
 

@@ -82,3 +82,30 @@ def do_dia_geral(cs: dict[str, str], dia: date):
     """(cultura, item, trilha, etapa) do dia, ou None se nada foi jogado ainda."""
     pool = pool_geral(cs, dia)
     return puzzle_do_dia(pool, dia) if pool else None
+
+
+def resumos(cs: dict[str, str]) -> list[dict]:
+    """O que o menu central mostra de cada cultura: {nome, icone, titulo, elos: [(trilha, Elo)]};
+    a linha `livre` só entra se a cultura tem livre."""
+    from .cli import carregar
+    from .rating import rating_atual
+    from .telas import visivel
+    antes = _cultura._atual
+    r = []
+    try:
+        for nome in sorted(cs):
+            try:
+                k = ativar(Cultura(cs[nome]))
+                ctx = carregar(migrar=False)
+                hist = read_hist_de(cs[nome])
+                elos = [(td['id'], rating_atual(hist, ctx['cfg'], td['id'])) for td in k.trilhas
+                        if visivel(td, ctx['trilhas'][td['id']]['itens'])]
+                if k.livre:
+                    elos.append(('livre', rating_atual(hist, ctx['cfg'])))
+            except (Exception, SystemExit) as e:
+                print(f'dojo: pulei a cultura {nome} ({e})', file=sys.stderr)
+                continue
+            r.append({'nome': nome, 'icone': k.icone, 'titulo': k.titulo, 'elos': elos})
+    finally:
+        _cultura._atual = antes
+    return r

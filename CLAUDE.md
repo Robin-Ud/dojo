@@ -29,7 +29,7 @@ dojo/
   validar.py   crua falha / solução passa / dica não entrega
   telas.py     menu, trilhas, stats, fichas, curiosidades, rever, laços de jogo, atualizar
   cli.py       carregar() o conteúdo num ctx e despachar o subcomando (`dia [ID]` inclusive)
-  __main__.py  o comando `dojo` (acha culturas, roda, atualiza todas)
+  __main__.py  o comando `dojo` (menu central, do dia geral, acha culturas, roda, atualiza todas)
 CULTURA.md     o contrato pra quem escreve cultura (formato, chaves da trilha, helpers)
 ```
 
