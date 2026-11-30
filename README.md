@@ -10,7 +10,8 @@ O conteúdo mora nas **culturas**, cada uma no seu repo:
 
 | cultura | o quê | comando |
 |---|---|---|
-| [xeque](https://github.com/Robin-Ud/xeque) ♞ | shell, a máquina por dentro, LaTeX | `xeque` |
+| [xeque](https://github.com/Robin-Ud/xeque) ♞ | shell, a máquina por dentro | `xeque` |
+| dojo-latex 📄 | LaTeX: do esqueleto ao TCC em ABNT (lshort) | `dojo latex` |
 | dojo-python 🐍 | Python do zero (Curso Intensivo) e análise de dados (numpy/pandas) | `dojo python` |
 | dojo-rust 🦀 | o Rust Book | `dojo rust` |
 | dojo-c 🔧 | C23 | `dojo c` |

@@ -2,7 +2,7 @@
 
 Motor de estudo extraído do xeque: arena descartável + check + dicas em escada + Elo + fichas
 + trilhas com desbloqueio. O conteúdo mora nas culturas (repos à parte): o xeque
-(`~/deving/estudos/xeque`), `dojo-python`, `dojo-rust`, `dojo-c`. Repo público
+(`~/deving/estudos/xeque`), `dojo-latex`, `dojo-python`, `dojo-rust`, `dojo-c`. Repo público
 (github.com/Robin-Ud/dojo). Python puro, só stdlib, sem packaging.
 
 ## Rodar
