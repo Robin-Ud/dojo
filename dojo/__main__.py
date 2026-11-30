@@ -14,28 +14,9 @@ import subprocess
 import sys
 
 DOJO_DIR = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+sys.path.insert(0, DOJO_DIR)
+from dojo.geral import culturas  # noqa: E402
 C = {'b': '\033[1m', 'd': '\033[2m', 'g': '\033[32m', 'r': '\033[31m', '0': '\033[0m'}
-
-
-def culturas() -> dict[str, str]:
-    """nome → pasta, sem repetir (a primeira que aparece ganha)."""
-    if os.environ.get('DOJO_CULTURAS'):
-        pastas = [p for p in os.environ['DOJO_CULTURAS'].split(':') if p]
-    else:
-        pastas = []
-        for base in (os.path.dirname(DOJO_DIR), os.path.expanduser('~/.local/share')):
-            if os.path.isdir(base):
-                pastas += [os.path.join(base, n) for n in sorted(os.listdir(base))]
-    achadas: dict[str, str] = {}
-    for p in pastas:
-        try:
-            with open(os.path.join(p, 'configs.json'), encoding='utf-8') as f:
-                d = json.load(f).get('cultura')
-        except (OSError, ValueError):
-            continue
-        if d:
-            achadas.setdefault(d.get('nome', os.path.basename(p)), os.path.realpath(p))
-    return achadas
 
 
 def rodar(pasta: str, args: list[str]) -> None:

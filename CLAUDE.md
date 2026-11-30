@@ -20,14 +20,15 @@ dojo/
   dados.py     configs (PADRAO por baixo, pessoal/configs.json por cima), itens, fichas,
                curiosidades, historico.csv, tentativas.jsonl, requer
   texto.py     cores, render, fichas, pager
-  rating.py    categoria, Elo, escolha, do dia, ofensiva, etapas, registrar, recalcular
+  rating.py    categoria, Elo, escolha, do dia (sempre revisão), ofensiva, etapas, registrar, recalcular
+  geral.py     por cima das culturas: culturas(), pool/do dia geral, ofensiva geral, feito_hoje
   trava.py     landlock (só escreve na arena)
   arena.py     montar_arena, env_arena, jogar (bash e ipython); preludes de setup/check e RC do bash
   py_arena.py  arena ipython por dentro: setup/check em Python, helpers (confere…), o jogo no
                IPython e o validar; roda em processo à parte (`python3 -P -m dojo.py_arena`)
   validar.py   crua falha / solução passa / dica não entrega
   telas.py     menu, trilhas, stats, fichas, curiosidades, rever, laços de jogo, atualizar
-  cli.py       carregar() o conteúdo num ctx e despachar o subcomando
+  cli.py       carregar() o conteúdo num ctx e despachar o subcomando (`dia [ID]` inclusive)
   __main__.py  o comando `dojo` (acha culturas, roda, atualiza todas)
 CULTURA.md     o contrato pra quem escreve cultura (formato, chaves da trilha, helpers)
 ```

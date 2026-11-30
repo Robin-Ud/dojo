@@ -7,7 +7,7 @@ import re
 import shutil
 import subprocess
 
-from .cultura import PADRAO, atual
+from .cultura import PADRAO, Cultura, atual
 
 CAMPOS = ['data_hora', 'modo', 'id', 'rating_item', 'resultado', 'tentativas',
           'dicas', 'segundos', 'comandos', 'rating_antes', 'rating_depois']
@@ -40,12 +40,16 @@ def migrar_pessoal() -> None:
         if os.path.lexists(de) and not os.path.lexists(para):
             shutil.move(de, para)
 
-def read_hist() -> list[dict]:
+def read_hist_de(pasta: str) -> list[dict]:
+    """O histórico de uma cultura qualquer (só lê; [] se ela ainda não tem)."""
     try:
-        with open(atual().hist_csv, encoding='utf-8') as f:
+        with open(Cultura(pasta).hist_csv, encoding='utf-8') as f:
             return list(csv.DictReader(f))
     except FileNotFoundError:
         return []
+
+def read_hist() -> list[dict]:
+    return read_hist_de(atual().dir)
 
 def append_hist(row: dict) -> None:
     novo = not os.path.exists(atual().hist_csv)

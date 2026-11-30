@@ -31,6 +31,11 @@ primeira vez. As culturas são achadas ao lado do dojo e em `~/.local/share` (ou
 `$DOJO_CULTURAS`, pastas separadas por `:`). O que é de quem joga (histórico, tema, configs)
 fica no `pessoal/` de cada cultura, fora do git.
 
+O **do dia** é geral e sempre revisão: sorteia, pela data, um item que você já jogou até ontem em
+qualquer cultura (livres e etapas já abertas de cada trilha). `<cultura> dia` roda o do dia
+mesmo que ele seja de outra cultura; `<cultura> dia ID` roda aquele item como do dia. A chave
+`"dia"` do `configs.json` deixou de existir.
+
 ## Fazer uma cultura
 
 Veja o [CULTURA.md](CULTURA.md): o `configs.json` com o bloco `cultura`, o formato dos itens

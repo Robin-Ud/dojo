@@ -1,24 +1,28 @@
 """Linha de comando de uma cultura: carrega o conteúdo e despacha o subcomando."""
 import os
 import re
+import subprocess
 import sys
+from datetime import date
 
 from .cultura import atual
 from .dados import (carregar_cfg, carregar_itens, falta_requer, migrar_pessoal, parse_curiosidades,
                     parse_fichas, read_hist)
-from .rating import puzzles_da_etapa, recalcular, trilha_cfg
-from .telas import (abertas, atualizar, do_dia, fichas_de, loop_puzzle, loop_trilha, loop_tutor, menu,
-                    primeiras_fichas, rodar_dia, tela_curiosidade, tela_fichas, tela_rever, tela_stats)
+from .rating import pool_do_dia, puzzles_da_etapa, recalcular, trilha_cfg
+from .telas import (SEM_TRAVA, abertas, atualizar, fichas_de, loop_puzzle, loop_trilha, loop_tutor, menu,
+                    primeiras_fichas, rodar_dia, tela_curiosidade, tela_fichas, tela_rever, tela_stats,
+                    trilhas_do_dia)
 from .texto import C, PAPEL
 from .trava import landlock_abi
 from .validar import validar
 
 
-def carregar() -> dict:
+def carregar(migrar: bool = True) -> dict:
     """Tudo que a cultura tem: o livre (lições, puzzles e as fichas dele), as trilhas (itens
     que essa máquina roda, todos, fichas) e as curiosidades."""
     k = atual()
-    migrar_pessoal()
+    if migrar:  # só olhar (o do dia geral lê várias culturas) não move nem cria nada
+        migrar_pessoal()
     cfg = carregar_cfg()
     ficha = lambda chave: parse_fichas(cfg.get(chave, chave))
     livre = k.livre or {}
@@ -110,6 +114,35 @@ def cmd_validar(ctx: dict, so: str | None = None) -> int:
     return e
 
 
+def cmd_dia(ctx: dict, iid: str | None) -> None:
+    """`dia ID`: aquele item como do dia (tem que estar no pool de revisão desta cultura).
+    `dia`: o do dia geral; se for de outra cultura, ela roda em outro processo."""
+    k, cfg = atual(), ctx['cfg']
+    if iid:
+        pool = pool_do_dia(ctx['puzzles'], trilhas_do_dia(ctx), read_hist(), cfg, date.today())
+        achado = next(((p, t, n) for p, t, n in pool if p['id'] == iid), None)
+        if not achado:
+            print(f'{iid} não está no que dá pra rever hoje em {k.nome} (só o já jogado, de etapa aberta).')
+            return
+        rodar_dia(*achado, cfg, fichas_de(ctx))
+        return
+    from . import geral
+    cs = geral.culturas()
+    cs.setdefault(k.nome, k.dir)  # a que está rodando conta, mesmo fora da lista
+    dia = geral.do_dia_geral(cs, date.today())
+    if not dia:
+        print('ainda não há nada jogado pra revisar.')
+        return
+    nome, it, _t, _n = dia
+    if nome == k.nome:
+        cmd_dia(ctx, it['id'])
+        return
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(
+        [geral.DOJO_DIR] + ([os.environ['PYTHONPATH']] if os.environ.get('PYTHONPATH') else [])))
+    cmd = [sys.executable, '-m', 'dojo', nome, 'dia', it['id']] + (['--sem-trava'] if SEM_TRAVA else [])
+    sys.exit(subprocess.run(cmd, env=env).returncode)
+
+
 def uso() -> str:
     k = atual()
     partes = ([f"{td['sub']} [ID]" for td in k.trilhas] + k.ganchos.uso_extra()
@@ -139,11 +172,7 @@ def main(argv: list[str] | None = None) -> None:
     elif cmd == 'puzzle' and k.livre:
         loop_puzzle(ctx['puzzles'], ctx['fichas'], cfg, arg)
     elif cmd == 'dia':
-        dia = do_dia(ctx, read_hist())
-        if dia:
-            rodar_dia(*dia, cfg, fichas_de(ctx))
-        else:
-            print('ainda não há puzzle nenhum aberto pra sortear.')
+        cmd_dia(ctx, arg)
     elif cmd == 'stats':
         tela_stats(ctx)
     elif cmd == 'ficha':  # o leitor e a lista são da primeira trilha; pelo nome, vale qualquer ficha

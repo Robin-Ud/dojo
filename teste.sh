@@ -122,15 +122,13 @@ grep -q '🥋' p.out && ok "ícone da cultura no enunciado" || nok "ícone"
 $X stats | grep -q 'etapa 2/2' && ok "1 limpo abre a etapa 2" || nok "desbloqueio"
 $X lista | grep -q 'b1-p1' && ok "lista" || nok "lista"
 $X ficha wc | grep -q 'Unix V1' && ok "ficha pelo nome" || nok "ficha"
-python3 - <<'PY' && ok "do dia em revisão: só o que já foi jogado, até ontem" || nok "do dia revisão"
+python3 - <<'PY' && ok "do dia é sempre revisão: só o que já foi jogado, até ontem" || nok "do dia revisão"
 import os, sys; sys.path.insert(0, os.environ['DOJO_DIR'])
 from datetime import date
 import dojo
 dojo.ativar(dojo.Cultura('.'))
 c = dojo.carregar_cfg(); itens = dojo.carregar_itens(c, 'base.md'); p1 = next(i for i in itens if i['id'] == 'b1-p1')
 h = [{'modo': 'base', 'id': 'b1-p1', 'resultado': 'ok', 'rating_depois': '410', 'data_hora': '2026-03-09T10:00:00'}]
-assert len(dojo.pool_do_dia([], {'base': itens}, [], c, date(2026, 3, 10))) == 1          # padrão: as etapas abertas
-c['dia'] = 'revisao'
 assert dojo.pool_do_dia([], {'base': itens}, [], c, date(2026, 3, 10)) == []              # nada jogado: nada pra rever
 assert dojo.pool_do_dia([], {'base': itens}, h, c, date(2026, 3, 10)) == [(p1, 'base', 2)]
 assert dojo.pool_do_dia([], {'base': itens}, h, c, date(2026, 3, 9)) == []                # jogado hoje não entra hoje
@@ -206,6 +204,44 @@ assert dados.falta_requer({'requer': ['lib:c']}) == ''
 assert dados.falta_requer({'requer': ['lib:naoexiste']}) == 'lib:naoexiste'
 assert dados.falta_requer({'requer': ['lib:naoexiste|lib:c']}) == ''
 PY
+# duas culturas mínimas: o do dia geral e a ofensiva geral juntam as duas
+for g in ga gb; do
+  mkdir -p "$T/$g/pessoal" && cd "$T/$g" || exit 1
+  cat > configs.json <<J
+{
+  "cultura": {"nome": "$g", "icone": "🥋", "titulo": "cultura $g", "dojo_api": 1,
+              "trilhas": [{"id": "t$g", "rating_inicial": 400, "sobre": "trilha $g"}]},
+  "trilha_t$g": [{"nome": "um", "sobre": "um"}],
+  "desbloqueio_t$g": {"limpos": 1, "janela": 3}
+}
+J
+  { printf '## %s-1 · 400 · Primeiro de %s\n\n> etapa: 1\n> dica: x\n> solucao: true\n\n```check\ntrue\n```\n\n' "$g" "$g"
+    printf '## %s-2 · 410 · Segundo de %s (nunca jogado)\n\n> etapa: 1\n> dica: x\n> solucao: true\n\n```check\ntrue\n```\n' "$g" "$g"; } > "t$g.md"
+  : > "fichas_t$g.md"
+done
+d() { date -d "$1" +%F; }
+CAB='data_hora,modo,id,rating_item,resultado,tentativas,dicas,segundos,comandos,rating_antes,rating_depois'
+{ echo "$CAB"; echo "$(d '1 day ago')T10:00:00,tga,ga-1,400,ok,1,0,10,1,400,410"; } > "$T/ga/pessoal/historico.csv"
+{ echo "$CAB"; echo "$(d '2 days ago')T10:00:00,tgb,gb-1,400,ok,1,0,10,1,400,410"
+  echo "$(d today)T09:00:00,tgb-dia,gb-1,400,ok,1,0,10,1,410,415"; } > "$T/gb/pessoal/historico.csv"
+cd "$T/cultura" || exit 1
+export DOJO_CULTURAS="$T/ga:$T/gb"
+python3 - <<'PY' && ok "geral: pool junta as culturas (só jogado até ontem), mesma data → mesmo item, feito_hoje, ofensiva 3" || nok "geral"
+import os, sys; sys.path.insert(0, os.environ['DOJO_DIR'])
+from datetime import date, timedelta
+from dojo import geral, cultura
+cs = geral.culturas()
+assert sorted(cs) == ['ga', 'gb'], cs
+pool = geral.pool_geral(cs, date.today())
+assert [(c, i['id'], t) for c, i, t, n in pool] == [('ga', 'ga-1', 'tga'), ('gb', 'gb-1', 'tgb')], pool  # ga-2/gb-2 nunca jogados
+assert cultura._atual is None                                                                               # não deixa cultura ativa pra trás
+assert geral.do_dia_geral(cs, date.today())[1]['id'] == geral.do_dia_geral(cs, date.today())[1]['id']
+assert geral.do_dia_geral(cs, date.today() - timedelta(days=3)) is None                                     # antes de tudo: nada pra rever
+assert geral.feito_hoje(cs) and not geral.feito_hoje({'ga': cs['ga']})
+assert geral.ofensiva_geral(cs) == 3 and geral.ofensiva_geral({'ga': cs['ga']}) == 1
+PY
+$X dia naoexiste 2>&1 | grep -q "não está" && ok "dia ID fora do pool: avisa e sai" || nok "dia ID"
+unset DOJO_CULTURAS
 ls -d /tmp/exemplo.* >/dev/null 2>&1 && nok "sobrou arena em /tmp" || ok "arenas limpas"
 
 cd / && rm -rf "$T"

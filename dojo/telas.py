@@ -237,11 +237,6 @@ def loop_puzzle(puzzles: list[dict], fichas: list[dict], cfg: dict, pid: str | N
 def fichas_de(ctx: dict) -> dict[str, list[dict]]:
     return {'livre': ctx['fichas'], **{t: tr['fichas'] for t, tr in ctx['trilhas'].items()}}
 
-def do_dia(ctx: dict, hist: list[dict]):
-    """(item, trilha, etapa) do dia, ou None se ainda não há puzzle nenhum."""
-    pool = pool_do_dia(ctx['puzzles'], trilhas_do_dia(ctx), hist, ctx['cfg'], date.today())
-    return puzzle_do_dia(pool, date.today()) if pool else None
-
 def menu(ctx: dict) -> None:
     k, cfg = atual(), ctx['cfg']
     licoes, puzzles, fichas = ctx['licoes'], ctx['puzzles'], ctx['fichas']
@@ -249,12 +244,9 @@ def menu(ctx: dict) -> None:
         hist = read_hist()
         r = rating_atual(hist, cfg)
         prox = proxima_licao(licoes, hist)
-        dia = do_dia(ctx, hist)
-        feito = any(e_dia(h['modo']) and h['data_hora'][:10] == date.today().isoformat()
-                    for h in hist)
         feitas = len({h['id'] for h in hist if h['modo'] == 'tutor' and h['resultado'] in ('ok', 'ajuda')})
         pra_ler = len(pendentes(abertas(ctx, hist)))
-        print(f"\n{C['b']}{k.icone} {k.nome}{C['0']} — {k.titulo} · 🔥 {ofensiva(hist)} dia(s)")
+        print(f"\n{C['b']}{k.icone} {k.nome}{C['0']} — {k.titulo}")
         for td in k.trilhas:
             t, itens = td['id'], ctx['trilhas'][td['id']]['itens']
             if visivel(td, itens):
@@ -268,20 +260,12 @@ def menu(ctx: dict) -> None:
         sobre_t = ' · '.join(k.ids) + (f' · última: {ult}' if ult else '')
         if pra_ler:
             sobre_t += f' · {pra_ler} fichas pra ler'
-        if feito:
-            sobre_dia = 'feito ✓'
-        elif dia:
-            sobre_dia = dia[0]['titulo'] + ' · ' + dia[1] + ' ' + str(dia[0]['rating'])
-        else:
-            sobre_dia = 'ainda não há puzzle'
         opcoes = [(f"trilhas {C['d']}{sobre_t}{C['0']}", lambda: menu_trilhas(hist, cfg, pra_ler, ctx))]
         if k.livre:
             opcoes += [(f"tutor   {C['d']}livre · {prox['id'] + ' · ' + prox['titulo'] if prox else 'concluído ✓'}{C['0']}",
                         lambda: loop_tutor(licoes, fichas, cfg)),
                        (f"puzzle  {C['d']}livre · perto de {r}{C['0']}", lambda: loop_puzzle(puzzles, fichas, cfg))]
-        opcoes += [(f"do dia  {C['d']}{sobre_dia}{C['0']}",
-                    lambda: dia and rodar_dia(dia[0], dia[1], dia[2], cfg, fichas_de(ctx))),
-                   ("stats", lambda: tela_stats(ctx)),
+        opcoes += [("stats", lambda: tela_stats(ctx)),
                    (f"fichas  {C['d']}{f'{pra_ler} pra ler' if pra_ler else 'todas lidas ✓ · relê do começo'}{C['0']}",
                     lambda: tela_fichas(primeiras_fichas(ctx), None, abertas(ctx, hist))),
                    (f"rever   {C['d']}últimos jogados: reabre lição ou puzzle{C['0']}", lambda: tela_rever(ctx))]

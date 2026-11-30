@@ -86,8 +86,10 @@ No bloco `cultura`: `prefixo` (das variáveis da arena; padrão `DOJO`), `comand
 `dojo <nome>`), `livre` (`{"licoes", "puzzles", "fichas"}`: o tutor e os puzzles fora de
 trilha, como no xeque) e `rotulos_ficha` (rótulos extras que ganham cor na ficha).
 
-No `pessoal/configs.json` de quem joga: `"dia": "revisao"` faz o do dia sortear só entre o que
-já foi jogado (todas as trilhas), em vez de trazer puzzle novo.
+O do dia é um só, do dojo (não da cultura): sempre revisão, sorteado entre o que já foi jogado
+até ontem em qualquer cultura, nos puzzles livres e nas etapas já abertas de cada trilha. A
+cultura não configura nada disso (a chave `"dia"` do configs deixou de existir) e só precisa
+aceitar `<comando> dia ID`, que o motor já trata: roda aquele item como do dia.
 
 ## Item (igual ao xeque, com dois campos novos)
 
