@@ -30,6 +30,9 @@ dojo/
   telas.py     menu, trilhas, stats, fichas, curiosidades, rever, laços de jogo, atualizar
   cli.py       carregar() o conteúdo num ctx e despachar o subcomando (`dia [ID]` inclusive)
   __main__.py  o comando `dojo` (menu central, do dia geral, acha culturas, roda, atualiza todas)
+SetDojo.sh     instalador idempotente (apt/dnf/pacman): clona dojo + dojo-shell, liga `dojo`, migra o
+               ~/xeque antigo; --chave liga ssh+Tailscale, --remover-acesso desfaz
+chaves/        matheus.pub: a chave que o acesso remoto autoriza
 CULTURA.md     o contrato pra quem escreve cultura (formato, chaves da trilha, helpers)
 ```
 
@@ -48,4 +51,4 @@ CULTURA.md     o contrato pra quem escreve cultura (formato, chaves da trilha, h
 - O teste exporta `DOJO_ESTADO` pra o ponteiro do tutor (`~/.local/state/dojo/atual.json`)
   não ir pro estado real.
 - Commit com o e-mail noreply do GitHub. Padrão no `~/.claude/CLAUDE.md`. Escopos: `arena`,
-  `check`, `rating`, `telas`, `cli`, `cultura`, `trava`, `validar`, `teste`, `readme`.
+  `check`, `rating`, `telas`, `cli`, `cultura`, `trava`, `validar`, `teste`, `instalar`, `readme`.

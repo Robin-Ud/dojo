@@ -18,6 +18,23 @@ O conteúdo mora nas **culturas**, cada uma no seu repo:
 
 Puro Python, só a biblioteca padrão (a arena IPython pede o `ipython`). Linux.
 
+## Instalar
+
+Linux (Mint, Ubuntu, Debian, Fedora, Arch). Por ora só o dojo e o dojo-shell são públicos; as outras
+culturas são locais.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Robin-Ud/dojo/main/SetDojo.sh | bash
+```
+
+O `SetDojo.sh` instala o que falta (git, python3 ≥ 3.10, busybox), baixa o dojo em `~/.local/share/dojo`
+e a cultura [shell](https://github.com/Robin-Ud/dojo-shell) em `~/.local/share/dojo-shell`, liga
+`~/.local/bin/dojo` e roda o teste da cultura (`DOJO_SEM_TESTE=1` pula). Roda de novo sem estragar nada
+(atualiza). Quem tinha o xeque em `~/xeque` é migrado: a pasta vira o dojo-shell, com o `pessoal/`
+junto. Com `--chave tskey-...` (o Matheus manda) ele também libera acesso por ssh via Tailscale, só
+com chave, depois de perguntar; `~/.local/share/dojo/SetDojo.sh --remover-acesso` desfaz. Variáveis:
+`DOJO_REPO`, `SHELL_REPO`, `DOJO_DIR`, `SHELL_DIR`.
+
 ## Usar
 
 ```bash
@@ -28,8 +45,7 @@ dojo dia            # roda o do dia geral; `dojo dia --mostrar` só diz qual é
 dojo atualizar      # git pull do motor e de todas as culturas
 ```
 
-O motor fica em `~/.local/share/dojo` (ou em `$DOJO_DIR`); o `xeque.sh` baixa ele sozinho na
-primeira vez. As culturas são achadas ao lado do dojo e em `~/.local/share` (ou em
+O motor fica em `~/.local/share/dojo` (ou em `$DOJO_DIR`). As culturas são achadas ao lado do dojo e em `~/.local/share` (ou em
 `$DOJO_CULTURAS`, pastas separadas por `:`). O que é de quem joga (histórico, tema, configs)
 fica no `pessoal/` de cada cultura, fora do git.
 
