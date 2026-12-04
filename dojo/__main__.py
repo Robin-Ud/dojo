@@ -87,9 +87,9 @@ def menu(cs: dict[str, str]) -> None:
         if feito:
             sobre = 'feito ✓'
         elif dia_:
-            nome, it, _t, _n = dia_
+            nome, it, t, _n = dia_
             ic = next((r['icone'] for r in res if r['nome'] == nome), '•')
-            sobre = f"{ic} {nome} · {it['titulo']} · {it['rating']}"
+            sobre = f"{ic} {nome} · {t} · {it['titulo']} · {it['rating']}"
         else:
             sobre = 'nada jogado ainda pra revisar'
         print(f"\n{C['b']}🥋 dojo{C['0']} · 🔥 {ofensiva_geral(cs)} dia(s)")

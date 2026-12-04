@@ -370,8 +370,10 @@ def guardar_shell_hist(novos: str, arquivo: str) -> None:
     with open(arquivo, 'w', encoding='utf-8') as f:
         f.write(''.join(l + '\n' for l in linhas[-SHELL_HIST_MAX:]))
 
-def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None) -> dict:
-    """Abre o bash na arena e devolve o que aconteceu lá dentro."""
+def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None,
+          origem: str = '') -> dict:
+    """Abre o bash na arena e devolve o que aconteceu lá dentro. `origem`: uma linha abaixo
+    do título dizendo de onde o item veio (o do dia diz a trilha e a etapa)."""
     k = atual()
     cat = categoria(modo)
     arena_tipo = tipo_arena(it, cat)
@@ -387,7 +389,8 @@ def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None
     alvos = livros_alvo(it)
     extra = (td.get('rodape', '') + (f" · {f_('ficha')}" if fichas else '')
              + (f" · {f_('livro')}" if alvos else ''))
-    meta = (f"\n{C['b']}{k.icone} {cab} — {it['titulo']}{C['0']}  {C['d']}({tipo}){C['0']}\n\n"
+    meta = (f"\n{C['b']}{k.icone} {cab} — {it['titulo']}{C['0']}  {C['d']}({tipo}){C['0']}\n"
+            f"{C['d'] + origem + C['0'] + chr(10) if origem else ''}\n"
             f"{resumo_fichas(it, fichas)}{render(it['meta'])}\n\n{C['d']}{render(rodape)}"
             f"{C['d']} · {' · '.join(map(f_, ('dica', 'meta', 'reset', 'desisto')))}{extra}{C['0']}\n")
     if alvos:

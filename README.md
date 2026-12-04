@@ -52,7 +52,9 @@ fica no `pessoal/` de cada cultura, fora do git.
 No menu central, o 🔥 conta os dias seguidos com qualquer jogo em qualquer cultura, e escolher
 uma cultura abre o menu dela (ao sair, volta pro central). O **do dia** é geral e sempre revisão: sorteia, pela data, um item que você já jogou até ontem em
 qualquer cultura (livres e etapas já abertas de cada trilha). `<cultura> dia` roda o do dia
-mesmo que ele seja de outra cultura; `<cultura> dia ID` roda aquele item como do dia. A chave
+mesmo que ele seja de outra cultura; `<cultura> dia ID` roda aquele item como do dia. O menu e o topo
+da arena dizem de que trilha e etapa ele veio (e, na trilha que corta o PATH, até que etapa vão os
+comandos): é o nível do que se espera na resposta. A chave
 `"dia"` do `configs.json` deixou de existir.
 
 ## Fazer uma cultura

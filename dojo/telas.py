@@ -84,11 +84,12 @@ def tela_stats(ctx: dict) -> None:
             print(f"  {t:<12} {cor}{'█' * (pct // 10):<10}{C['0']} {pct:3d}%  ({len(v)})")
     print()
 
-def rodar(it: dict, modo: str, cfg: dict, fichas: list[dict] = (), path: dict | None = None) -> bool:
+def rodar(it: dict, modo: str, cfg: dict, fichas: list[dict] = (), path: dict | None = None,
+          origem: str = '') -> bool:
     """Joga o item. False = ficou nas fichas dele (q no leitor): nada abriu, nada registrado."""
     if not ler_antes(it, modo, fichas):
         return False
-    res = jogar(it, modo, fichas, path)
+    res = jogar(it, modo, fichas, path, origem)
     registrar(it, modo, res, cfg)
     return True
 
@@ -205,10 +206,22 @@ def rodar_dia(it: dict, t: str, n: int, cfg: dict, fichas_de: dict[str, list[dic
     """O do dia com o ambiente da trilha de onde ele veio (PATH da etapa, trava, env).
     O rating vai pro Elo dela (`categoria`)."""
     if t == 'livre':
-        rodar(it, 'dia', cfg, fichas_de['livre'])
+        rodar(it, 'dia', cfg, fichas_de['livre'], origem=origem_dia(it, t, n, cfg))
     else:
         path, fs = fichas_da(cfg, fichas_de[t], n, t)
-        rodar(it, f'{t}-dia', cfg, fs, path)
+        rodar(it, f'{t}-dia', cfg, fs, path, origem_dia(it, t, n, cfg, bool(path)))
+
+def origem_dia(it: dict, t: str, n: int, cfg: dict, corta_path: bool = False) -> str:
+    """De onde veio a revisão: a trilha e a etapa do item (dá o nível do que se espera) e,
+    se a trilha corta o PATH, até que etapa vão os comandos."""
+    if t == 'livre':
+        return 'revisão · livre'
+    td, etapas = atual().trilha(t), trilha_cfg(cfg, t)[0]
+    e = it['etapa'] or n
+    nome = f" {etapas[e - 1]['nome']}" if 0 < e <= len(etapas) else ''
+    ate = f' · comandos até a etapa {n}' if corta_path and n != e else ''
+    sobre = f" — {td['sobre']}" if td.get('sobre') else ''
+    return f'revisão · trilha {t} · etapa {e}{nome}{ate}{sobre}'
 
 def loop_tutor(licoes: list[dict], fichas: list[dict], cfg: dict, n: str | None = None) -> None:
     while True:
