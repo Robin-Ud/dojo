@@ -11,7 +11,7 @@ mínima do zero.
 ## Estrutura de uma cultura
 
 ```
-~/deving/estudos/dojo-<nome>/
+~/.local/share/dojo-<nome>/
   configs.json        bloco "cultura" + etapas + desbloqueio (abaixo)
   <trilha>.md         itens (lições e puzzles) da trilha, com `> etapa: N`
   fichas_<trilha>.md  fichas

@@ -2,13 +2,13 @@
 
 Motor de estudo (nasceu do xeque, hoje a cultura shell): arena descartável + check + dicas em escada + Elo + fichas
 + trilhas com desbloqueio. O conteúdo mora nas culturas (repos à parte): o shell
-(`~/deving/estudos/dojo-shell`), `dojo-latex`, `dojo-python`, `dojo-rust`, `dojo-c`. Repo público
+(`~/.local/share/dojo-shell`), `dojo-latex`, `dojo-python`, `dojo-rust`, `dojo-c`. Repo público
 (github.com/Robin-Ud/dojo). Python puro, só stdlib, sem packaging.
 
 ## Rodar
 ```bash
 ./teste.sh                      # cultura mínima em /tmp (trilha bash + ipython): o motor sozinho
-~/deving/estudos/dojo-shell/teste.sh    # o shell inteiro em cima do motor (é o teste de verdade)
+~/.local/share/dojo-shell/teste.sh    # o shell inteiro em cima do motor (é o teste de verdade)
 ./dojo.sh                       # as culturas instaladas; `dojo` = symlink ~/.local/bin/dojo → dojo.sh
 ```
 No note do Matheus, `~/.local/share/dojo` é symlink pra cá: é onde as culturas procuram o motor.
